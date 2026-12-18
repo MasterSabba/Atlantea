@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Atlantea — Diario di Bordo</title>
+  <meta name="description" content="Atlantea: gioco geografico in stile atlante antico con 10 livelli tematici. 100% client-side, zero cookie, zero tracciamento." />
+
+  <!-- Leaflet CSS & JS (Licenza Open Source BSD-2-Clause) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root {
+      --ivory: #F4EAD2;
+      --paper: #EAE0C4;
+      --paper-dark: #DDD0AE;
+      --ink: #2A1E13;
+      --ink-muted: #5F4C39;
+      --line: rgba(42, 30, 19, 0.22);
+      --line-strong: rgba(42, 30, 19, 0.48);
+      --copper: #A0522D;
+      --bronze: #B8860B;
+      --gold: #DFB030;
+      --crimson: #8B2E24;
+      --ocean: #9BB7BE;
+      --ocean-grid: rgba(42, 30, 19, 0.11);
+      --radius: 8px;
+      --shadow-sm: 0 2px 6px rgba(42, 30, 19, 0.12);
+      --shadow-md: 0 10px 28px rgba(42, 30, 19, 0.24);
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+      --font-sans: 'Iowan Old Style', Georgia, serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background-color: #211710;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+    .font-mono { font-family: var(--font-mono); }
+
+    .paper-bg {
+      background-color: var(--ivory);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 250, 236, 0.65) 0%, transparent 55%),
+        radial-gradient(circle at 82% 88%, rgba(95, 76, 57, 0.1) 0%, transparent 52%),
+        repeating-linear-gradient(0deg, rgba(42,30,19,0.012) 0px, rgba(42,30,19,0.012) 1px, transparent 1px, transparent 3px);
+    }
+    .panel-bg {
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(255, 248, 228, 0.45) 0%, transparent 60%),
+        radial-gradient(circle at 90% 90%, rgba(95, 76, 57, 0.1) 0%, transparent 55%);
+    }
+    .double-frame {
+      border: 2px solid var(--ink);
+      box-shadow:
+        inset 0 0 0 2px var(--ivory),
+        inset 0 0 0 3px rgba(184, 134, 11, 0.45),
+        var(--shadow-md);
+    }
+
+    /* Controlli zoom Leaflet in ottone vintage */
+    .leaflet-control-zoom {
+      border: 2px solid var(--ink) !important;
+      box-shadow: 0 3px 8px rgba(42, 30, 19, 0.32) !important;
+      border-radius: 6px !important;
+      overflow: hidden;
+    }
+    .leaflet-control-zoom a {
+      background: linear-gradient(180deg, #E8C158 0%, #B8860B 100%) !important;
+      color: var(--ink) !important;
+      border-bottom: 1px solid var(--ink) !important;
+      font-family: var(--font-serif) !important;
+      font-weight: 700 !important;
+      width: 32px !important;
+      height: 32px !important;
+      line-height: 30px !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background: linear-gradient(180deg, #F5D576 0%, #C9971A 100%) !important;
+    }
+    .leaflet-control-attribution {
+      background: rgba(244, 234, 210, 0.88) !important;
+      color: var(--ink-muted) !important;
+      font-size: 10px !important;
+      border-top-left-radius: 4px;
+    }
+
+    /* Layout principale */
+    .app-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .workspace {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: row;
+      min-height: 0;
+    }
+    .map-pane {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      border-right: 1px solid var(--line-strong);
+      overflow: hidden;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      background-color: var(--ocean);
+      cursor: crosshair;
+      z-index: 1;
+    }
+    .map-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 400;
+      box-shadow: inset 0 0 80px rgba(31, 25, 20, 0.16);
+    }
+    .compass-rose {
+      position: absolute;
+      bottom: 24px;
+      right: 18px;
+      z-index: 450;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+    .map-top-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 480;
+      padding: 6px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background-color: rgba(250, 247, 240, 0.92);
+      backdrop-filter: blur(6px);
+      box-shadow: var(--shadow-sm);
+    }
+    .map-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(174, 197, 204, 0.95);
+    }
+    .map-loading-box { padding: 24px 32px; border-radius: 14px; text-align: center; }
+    .map-loading-title { font-family: var(--font-serif); font-size: 22px; font-weight: 700; letter-spacing: 0.22em; }
+    .map-loading-sub { font-size: 13px; color: var(--ink-muted); margin: 6px 0 0; }
+
+    /* Card fluttuanti risultato & soluzioni */
+    .result-overlay-card {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 620;
+      width: min(92%, 380px);
+      padding: 18px 20px;
+      border-radius: 14px;
+      background-color: rgba(250, 247, 240, 0.96);
+      backdrop-filter: blur(10px);
+    }
+    .solution-overlay-card {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 620;
+      width: min(93%, 400px);
+      padding: 14px 16px;
+      border-radius: 14px;
+      background-color: rgba(250, 247, 240, 0.96);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Sidebar destra */
+    .sidebar {
+      width: 32%;
+      min-width: 330px;
+      max-width: 410px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--paper);
+    }
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      background-color: var(--ivory);
+      padding: 4px 6px;
+      gap: 4px;
+    }
+    .hdr-btn {
+      padding: 8px 11px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s ease;
+    }
+    .hdr-btn:hover { background-color: var(--paper-dark); }
+    .hdr-btn-left, .hdr-btn-right { border: none; }
+    .hdr-center { flex: 1; padding: 4px 6px; text-align: center; min-width: 0; }
+    .hdr-level {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hdr-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 1px;
+    }
+    .hdr-brand { font-family: var(--font-serif); font-weight: 700; font-size: 14px; letter-spacing: 0.16em; }
+    .hdr-score { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--copper); }
+
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sidebar-body::-webkit-scrollbar { width: 6px; }
+    .sidebar-body::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-body::-webkit-scrollbar-thumb { background: rgba(31, 25, 20, 0.18); border-radius: 999px; }
+
+    /* Quadrante di Rotta */
+    .quadrant-box {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background-color: var(--ivory);
+      box-shadow: var(--shadow-sm);
+    }
+    .quadrant-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+    .quadrant-rank { color: var(--copper); font-weight: 700; }
+    .steps-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .step-gem {
+      height: 8px;
+      border: none;
+      border-radius: 999px;
+      background-color: var(--paper-dark);
+      transition: background-color 0.25s ease, transform 0.2s ease;
+    }
+    .step-gem.active {
+      background-color: var(--copper);
+      box-shadow: 0 0 0 3px rgba(158, 82, 43, 0.2);
+    }
+    .quadrant-stats {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .quadrant-leghe { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink); }
+
+    /* Schede editoriali */
+    .card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background-color: var(--ivory);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-dashed {
+      padding: 11px 14px;
+      border: 1.5px dashed var(--bronze);
+      border-radius: 10px;
+      background-color: #FFFDF8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      background-color: var(--paper);
+      color: var(--ink);
+      border-radius: 6px;
+    }
+    .status-tag { font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+    .prompt-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+    .hint-strip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--copper);
+      background-color: var(--paper);
+      font-size: 13px;
+      line-height: 1.4;
+      border-radius: 0 8px 8px 0;
+      color: var(--ink);
+    }
+
+    /* Strumenti */
+    .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tool-btn {
+      padding: 10px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background-color: var(--ivory);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 3px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .tool-btn:hover:not(:disabled) { background-color: #FFFFFF; border-color: var(--copper); transform: translateY(-1px); }
+    .tool-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .tool-btn-title { font-size: 11.5px; font-weight: 700; }
+    .tool-btn-sub { font-size: 10.5px; color: var(--ink-muted); }
+    @keyframes compassGlow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(217, 165, 32, 0.5); }
+      50% { box-shadow: 0 0 0 4px rgba(217, 165, 32, 0.25); }
+    }
+    .tool-btn.compass-armed {
+      background: linear-gradient(135deg, #FFF3C4 0%, #F4CE65 100%);
+      border-color: var(--gold);
+      color: #2C2016;
+      animation: compassGlow 1.6s ease-in-out infinite;
+    }
+
+    /* Timbri vintage */
+    .wax-stamp {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 4px 11px;
+      border-width: 2.5px;
+      border-style: double;
+      border-radius: 4px;
+      transform: rotate(-3deg);
+    }
+    @keyframes stampSlam {
+      0% { transform: scale(1.4) rotate(-8deg); opacity: 0; }
+      70% { transform: scale(0.97) rotate(-1deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+    }
+    .stamp-anim { animation: stampSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes goldShimmer {
+      0%, 100% { box-shadow: 0 0 8px rgba(217, 165, 32, 0.45); }
+      50% { box-shadow: 0 0 18px rgba(217, 165, 32, 0.8); }
+    }
+    .stamp-atlantea {
+      background: linear-gradient(135deg, #FCE38A 0%, #E3B330 60%, #C88A3B 100%);
+      color: #1F1914;
+      border-color: #1F1914 !important;
+      animation: stampSlam 0.28s ease-out forwards, goldShimmer 2.2s ease-in-out infinite 0.3s;
+    }
+
+    /* Pulsanti */
+    .btn-copper {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #B56236 0%, #944A24 100%);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 3px 10px rgba(148, 74, 36, 0.28);
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-copper:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 5px 14px rgba(148, 74, 36, 0.34); }
+    .btn-copper:active:not(:disabled) { transform: translateY(1px); }
+    .btn-copper:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+    .btn-seal {
+      background: linear-gradient(180deg, #A93B30 0%, #862920 100%);
+      box-shadow: 0 3px 10px rgba(134, 41, 32, 0.28);
+    }
+    .btn-ink {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #1F1914;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 3px 10px rgba(31, 25, 20, 0.22);
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .btn-ink:hover { background: #332922; transform: translateY(-1px); }
+    .btn-paper {
+      padding: 9px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      background-color: var(--ivory);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.14s ease;
+    }
+    .btn-paper:hover { background-color: #FFFFFF; transform: translateY(-1px); }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--line);
+      background-color: var(--ivory);
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .privacy-link-row { display: flex; justify-content: center; padding-top: 1px; }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .link-btn:hover { color: var(--ink); }
+
+    .sum-item { width: 100%; padding: 10px 12px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sum-item-left { min-width: 0; }
+    .sum-item-title { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sum-item-sub { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+    .sum-item-right { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; gap: 3px; }
+
+    .country-chip { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; cursor: pointer; padding: 0 4px; border-radius: 4px; }
+    .country-chip:hover, .country-chip.active { background-color: var(--ink); color: var(--ivory); text-decoration: none; }
+    .map-gold-label {
+      background: linear-gradient(135deg, #FCE38A, #E3B330);
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+    }
+
+    .leaflet-tooltip.atlas-tooltip {
+      background-color: var(--ivory);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Home Menu professionale e opaco */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: #E7DAC0;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 250, 235, 0.85) 0%, transparent 60%),
+        radial-gradient(circle at 50% 100%, rgba(160, 82, 45, 0.12) 0%, transparent 55%),
+        repeating-linear-gradient(0deg, rgba(42,30,19,0.015) 0px, rgba(42,30,19,0.015) 1px, transparent 1px, transparent 3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .home-overlay {
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 42px 36px 28px;
+      border-radius: 14px;
+      background-color: var(--ivory);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 250, 236, 0.7) 0%, transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(95, 76, 57, 0.1) 0%, transparent 55%);
+      border: 2px solid var(--ink);
+      box-shadow:
+        inset 0 0 0 2px var(--ivory),
+        inset 0 0 0 3px rgba(184, 134, 11, 0.45),
+        0 24px 60px rgba(42, 30, 19, 0.24);
+      position: relative;
+      overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .home-header { text-align: center; width: 100%; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .home-kicker { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--copper); margin-bottom: 8px; }
+    .home-title { margin: 0; font-family: var(--font-serif); font-size: clamp(34px, 5vw, 52px); font-weight: 700; letter-spacing: 0.22em; color: var(--ink); line-height: 1.05; }
+    .home-subtitle { margin: 10px auto 0; max-width: 480px; font-size: 14.5px; color: var(--ink-muted); line-height: 1.5; }
+    .home-cta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+    .home-cta-btn { width: auto; min-width: 220px; padding: 14px 28px; font-size: 13px; }
+    .home-levels-drawer { width: 100%; padding-top: 18px; border-top: 1px solid var(--line); }
+    .world-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .world-tab {
+      padding: 8px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .world-tab:hover { background-color: #FFFFFF; border-color: var(--copper); }
+    .world-tab.active {
+      background: linear-gradient(180deg, #B56236 0%, #944A24 100%);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      box-shadow: 0 2px 8px rgba(148, 74, 36, 0.28);
+    }
+    .end-update-card {
+      grid-column: 1 / -1;
+      margin-top: 10px;
+      padding: 18px 20px;
+      border: 2px dashed var(--bronze);
+      border-radius: 12px;
+      background-color: #F8F1E1;
+      text-align: center;
+      color: var(--ink);
+    }
+    .end-update-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+    .end-update-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+    .end-update-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+    .home-levels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+    .level-card {
+      padding: 13px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background-color: var(--paper);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .level-card.unlocked:hover { background-color: #FFFFFF; border-color: var(--copper); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(31, 25, 20, 0.1); }
+    .level-card.completed { border-color: var(--bronze); background-color: #F6EFE2; }
+    .level-card.current { background-color: #FFFFFF; border-color: var(--copper); box-shadow: 0 0 0 2px rgba(217, 165, 32, 0.45); }
+    .level-card.locked { opacity: 0.48; background-color: var(--paper-dark); cursor: not-allowed; }
+    .lc-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .lc-num { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; }
+    .lc-badge { font-family: var(--font-mono); font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--line); }
+    .lc-badge.done { color: var(--copper); border-color: var(--copper); background: rgba(158, 82, 43, 0.08); }
+    .lc-badge.now { color: var(--ink); border-color: var(--gold); background: #FCE38A; }
+    .lc-title { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .lc-stats { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
+    .home-micro-links { display: flex; gap: 20px; justify-content: center; padding-top: 4px; }
+
+    /* Modale Privacy */
+    .modal-box { position: relative; width: 100%; padding: 28px 26px 22px; border-radius: 16px; background-color: var(--ivory); }
+    .menu-kicker { text-align: center; font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--copper); }
+    .menu-title { text-align: center; margin: 6px 0 0; font-family: var(--font-serif); font-size: 24px; font-weight: 700; }
+    .menu-rule { width: 56px; height: 2px; background-color: var(--copper); margin: 12px auto 16px; border-radius: 999px; }
+    .legal-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; color: var(--ink); display: flex; flex-direction: column; gap: 8px; }
+
+    @media (max-width: 900px) {
+      .workspace { flex-direction: column; }
+      .map-pane { flex: 1; min-height: 46vh; border-right: none; border-bottom: 1px solid var(--line-strong); }
+      .sidebar { width: 100%; min-width: 0; max-width: none; height: 54vh; }
+    }
+    @media (max-width: 600px) {
+      .home-overlay { padding: 26px 18px 20px; gap: 18px; }
+      .home-cta-btn { width: 100%; min-width: 0; }
+      .home-levels-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================================================================== -->
+  <!-- SCHERMATA DI GIOCO (Mappa + Sidebar)                               -->
+  <!-- ================================================================== -->
+  <div class="app-shell">
+    <div class="workspace">
+      <!-- Sinistra: Mappa Leaflet -->
+      <div class="map-pane">
+        <div id="map"></div>
+        <div class="map-vignette"></div>
+
+        <!-- Rosa dei venti SVG -->
+        <svg class="compass-rose" width="62" height="62" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" stroke="#2C2016" stroke-width="1.5" stroke-dasharray="3 2" />
+          <polygon points="50,6 57,43 50,50 43,43" fill="#8C3128" stroke="#2C2016" stroke-width="1.2" />
+          <polygon points="50,94 57,57 50,50 43,57" fill="#2C2016" />
+          <polygon points="6,50 43,43 50,50 43,57" fill="#2C2016" />
+          <polygon points="94,50 57,43 50,50 57,57" fill="#C88A3B" stroke="#2C2016" stroke-width="1.2" />
+          <text x="50" y="20" text-anchor="middle" font-family="Georgia, serif" font-size="10" font-weight="700" fill="#2C2016">N</text>
+        </svg>
+
+        <div id="map-top-badge" class="map-top-badge paper-bg hidden">
+          <span id="mtb-mode">IN GIOCO</span> · <span id="mtb-count">1/5</span>
+        </div>
+
+        <div id="map-loading" class="map-loading">
+          <div class="map-loading-box paper-bg double-frame">
+            <div class="map-loading-title">ATLANTEA</div>
+            <p class="map-loading-sub">Caricamento confini geografici...</p>
+          </div>
+        </div>
+
+        <!-- Card risultato singolo (NO spoiler) -->
+        <div id="result-card" class="result-overlay-card paper-bg double-frame hidden">
+          <div style="text-align:center; border-bottom:1px solid rgba(44,32,22,0.2); padding-bottom:8px;">
+            <div id="rc-meta" class="font-mono" style="font-size:10px; font-weight:700; color:#8C3128; text-transform:uppercase;">Tappa 1 di 5</div>
+            <div id="rc-country" style="font-size:20px; font-weight:700; text-transform:uppercase; margin-top:2px;">ITALIA</div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid rgba(44,32,22,0.18);">
+            <span id="rc-stamp" class="wax-stamp">ESPERTO</span>
+            <div style="text-align:right;">
+              <div id="rc-leghe" class="font-mono" style="font-size:15px; font-weight:700;">+70 leghe</div>
+              <div id="rc-bonus" class="font-mono" style="font-size:10px; font-weight:700; color:#8C3128;"></div>
+            </div>
+          </div>
+          <p id="rc-fact" style="font-size:13px; font-style:italic; text-align:center; margin:8px 0 0; line-height:1.35;"></p>
+        </div>
+
+        <!-- Card navigazione soluzioni (fine livello) -->
+        <div id="solution-card" class="solution-overlay-card paper-bg double-frame hidden">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:6px; border-bottom:1px solid rgba(44,32,22,0.2);">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+              <span id="sc-badge" class="wax-stamp" style="font-size:10px; padding:1px 7px;">ATLANTEA</span>
+              <span id="sc-country" style="font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Suriname</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+              <span id="sc-leghe" class="font-mono" style="font-size:12px; font-weight:700; color:#8C3128;">+100</span>
+              <button id="sc-close" class="btn-paper" style="padding:2px 7px; font-size:11px;">X</button>
+            </div>
+          </div>
+          <p id="sc-desc" style="font-size:12.5px; font-style:italic; margin:8px 0; line-height:1.35;"></p>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px solid rgba(44,32,22,0.18);">
+            <button id="sc-prev" class="btn-paper" style="padding:4px 10px;">◀</button>
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;">
+              <div id="sc-dist-bar" style="width:100%; height:9px; display:flex; border:1px solid #2C2016; border-radius:2px; overflow:hidden; background:#DECFAF;"></div>
+              <div id="sc-counter" class="font-mono" style="font-size:10px; font-weight:700; color:#614E3C;">1 di 10</div>
+            </div>
+            <button id="sc-next" class="btn-paper" style="padding:4px 10px;">▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Destra: Sidebar -->
+      <aside class="sidebar panel-bg">
+        <div class="sidebar-header">
+          <button id="btn-levels" class="hdr-btn hdr-btn-left">☰ Livelli</button>
+          <div class="hdr-center">
+            <div id="sb-level-name" class="hdr-level">Lv. 1 · Porto d'Avorio</div>
+            <div class="hdr-brand-row">
+              <span class="hdr-brand">ATLANTEA</span>
+              <span style="color:#8C3128;">·</span>
+              <span id="sb-total-leghe" class="hdr-score">0 leghe</span>
+            </div>
+          </div>
+          <button id="btn-sound" class="hdr-btn hdr-btn-right" title="Audio">
+            <span id="icon-sound">🔊</span>
+          </button>
+        </div>
+
+        <div class="sidebar-body">
+          <!-- Quadrante di Rotta -->
+          <div class="quadrant-box paper-bg">
+            <div class="quadrant-top">
+              <span>Quadrante di Rotta</span>
+              <span id="quadrant-rank" class="quadrant-rank">Mozzo</span>
+            </div>
+            <div id="steps-bar" class="steps-bar"></div>
+            <div class="quadrant-stats">
+              <span>Tappe: <strong id="q-done-count">0/5</strong></span>
+              <span class="quadrant-leghe"><span id="q-leghe-val">0</span> leghe</span>
+            </div>
+          </div>
+
+          <!-- Pannello Gioco Attivo -->
+          <div id="gameplay-panel" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card paper-bg">
+              <div class="card-header-row">
+                <span id="q-counter-badge" class="badge">Domanda 1 di 5</span>
+                <span id="q-pin-status" class="status-tag">Tocca la mappa</span>
+              </div>
+              <h2 id="q-prompt" class="prompt-title">Caricamento...</h2>
+              <div id="hint-strip" class="hint-strip hidden"></div>
+            </div>
+
+            <div class="tools-grid">
+              <button id="btn-compass" class="tool-btn">
+                <span class="tool-btn-title">✦ Bussola d'Oro</span>
+                <span class="tool-btn-sub">x2 leghe (<span id="compass-left">1</span>/1)</span>
+              </button>
+              <button id="btn-hint" class="tool-btn">
+                <span class="tool-btn-title">? Cartografo</span>
+                <span class="tool-btn-sub" style="color:#8C3128;">Indizio (-20 leghe)</span>
+              </button>
+            </div>
+
+            <div id="selected-preview" class="card-dashed paper-bg hidden">
+              <div style="min-width:0;">
+                <div class="font-mono" style="font-size:9px; text-transform:uppercase; color:#614E3C;">Pin posizionato su</div>
+                <div id="sp-country" style="font-weight:700; font-size:14px;">—</div>
+              </div>
+              <span style="font-size:10px; font-style:italic; color:#614E3C;">Clicca per spostare</span>
+            </div>
+
+            <div id="sidebar-result" class="card paper-bg hidden">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                <span id="sr-stamp" class="wax-stamp" style="font-size:11px;">ESPERTO</span>
+                <span id="sr-leghe" class="font-mono" style="font-size:13px; font-weight:700;">+70 leghe</span>
+              </div>
+              <div id="sr-country" style="font-weight:700; font-size:15px;">“Italia”</div>
+              <p id="sr-fact" style="font-size:12px; font-style:italic; color:#614E3C; margin:4px 0 0; line-height:1.35;"></p>
+            </div>
+          </div>
+
+          <!-- Pannello Registro Finale -->
+          <div id="summary-panel" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card paper-bg" style="text-align:center;">
+              <div class="font-mono" style="font-size:10px; font-weight:700; text-transform:uppercase; color:#8C3128;">Registro Finale della Spedizione</div>
+              <div id="sum-rank" style="font-size:19px; font-weight:700; margin-top:4px;">Gran Cartografo</div>
+              <div class="font-mono" style="font-size:16px; font-weight:700; color:#8C3128; margin-top:4px;">
+                <span id="sum-leghe">0</span> leghe <span style="font-size:11px; color:#614E3C;">/ 500</span>
+              </div>
+              <div id="sum-unlock-msg" style="font-size:11.5px; font-style:italic; color:#35573C; margin-top:6px;"></div>
+            </div>
+            <div id="sum-questions-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+            <div id="sum-breakdown" class="card paper-bg hidden" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div id="footer-gameplay">
+            <button id="btn-confirm" class="btn-copper btn-seal" disabled>Sigilla Pin</button>
+            <button id="btn-next" class="btn-ink hidden">Prossima Tappa ▶</button>
+          </div>
+          <div id="footer-summary" class="hidden" style="display:flex; flex-direction:column; gap:7px;">
+            <button id="btn-next-level" class="btn-copper hidden">Livello Successivo ▶</button>
+            <div class="footer-grid">
+              <button id="btn-sum-levels" class="btn-paper">Livelli</button>
+              <button id="btn-sum-replay" class="btn-paper">Rigioca</button>
+            </div>
+          </div>
+          <div class="privacy-link-row">
+            <button id="btn-privacy" class="link-btn">Privacy &amp; Licenze</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- HOME MENU PROFESSIONALE A TUTTO SCHERMO (Opaco, zero gioco dietro) -->
+  <!-- ================================================================== -->
+  <div id="levels-modal" class="modal-backdrop">
+    <div class="home-overlay">
+      <button id="btn-close-levels" class="btn-paper modal-close hidden" title="Torna alla partita">X</button>
+
+      <header class="home-header">
+        <div class="home-kicker">Atlante Geografico Interattivo</div>
+        <h1 class="home-title">ATLANTEA</h1>
+        <p class="home-subtitle">Tre mondi, trecento spedizioni uniche tra confini, fiumi, paralleli, mari e arcipelaghi. Scegli un livello e piazza il tuo pin sulla mappa.</p>
+      </header>
+
+      <div class="home-cta-row">
+        <button id="btn-play-now" class="btn-copper home-cta-btn">GIOCA LIVELLO 1 ▶</button>
+        <button id="btn-toggle-levels" class="btn-paper home-cta-btn" style="border-width:2px;">☰ Tutti i Livelli</button>
+      </div>
+
+      <div id="home-levels-drawer" class="home-levels-drawer">
+        <div id="world-tabs" class="world-tabs"></div>
+        <div id="levels-grid" class="home-levels-grid"></div>
+      </div>
+
+      <div class="home-micro-links">
+        <button id="btn-reset-progress" class="link-btn">Azzera progressi</button>
+        <button id="btn-menu-privacy" class="link-btn">Privacy &amp; Licenze</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- MODALE PRIVACY & LICENZE (GDPR)                                    -->
+  <!-- ================================================================== -->
+  <div id="privacy-modal" class="modal-backdrop hidden">
+    <div class="modal-box paper-bg double-frame" style="max-width:540px;">
+      <button id="btn-close-privacy" class="btn-paper modal-close" title="Chiudi">X</button>
+      <div class="menu-kicker">Informativa &amp; Attribuzioni Open Source</div>
+      <h2 class="menu-title" style="font-size:22px; letter-spacing:0.1em;">Privacy &amp; Licenze</h2>
+      <div class="menu-rule"></div>
+      <ul class="legal-list">
+        <li><strong>100% Client-Side:</strong> Atlantea gira interamente nel browser senza server proprietari, zero cookie di profilazione e zero tracciamento analitico.</li>
+        <li><strong>Salvataggio locale tecnico:</strong> Livelli sbloccati, record in Leghe e timbri ATLANTEA vengono salvati solo sul tuo dispositivo tramite <code>localStorage</code>. Puoi azzerarli in qualsiasi momento con il pulsante <em>Azzera progressi</em>.</li>
+        <li><strong>Dati geografici:</strong> I confini degli Stati sono caricati dai dataset Open Data GeoJSON <em>datasets/geo-countries</em> (con fallback <em>johan/world.geo.json</em>, basati su Natural Earth — pubblico dominio).</li>
+        <li><strong>Librerie:</strong> Motore cartografico <em>Leaflet</em> (licenza BSD-2-Clause). Font di sistema locali senza chiamate a Google Fonts o Tailwind CDN.</li>
+      </ul>
+      <div style="margin-top:16px; text-align:center;">
+        <button id="btn-ok-privacy" class="btn-copper" style="width:auto; padding:9px 26px;">Ho capito</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO WEB API PROCEDURALE (Nessun file esterno)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function ctxAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur = 0.08, type = 'triangle', vol = 0.06, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const c = ctxAudio();
+        if (!c) return;
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, c.currentTime + delay);
+        g.gain.setValueAtTime(0.0001, c.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(vol, c.currentTime + delay + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + dur);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(c.currentTime + delay);
+        o.stop(c.currentTime + delay + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function sfxPin() { playTone(660, 0.055, 'sine', 0.06); playTone(880, 0.04, 'triangle', 0.03, 0.03); }
+    function sfxCompass() { playTone(880, 0.14, 'sine', 0.05); playTone(1174, 0.18, 'sine', 0.04, 0.06); }
+    function sfxConfirm() { playTone(240, 0.08, 'triangle', 0.07); }
+    function sfxStamp() { playTone(140, 0.12, 'square', 0.04); playTone(95, 0.16, 'triangle', 0.07); }
+    function sfxMiss() { playTone(185, 0.18, 'sawtooth', 0.04); playTone(140, 0.25, 'sawtooth', 0.04, 0.1); }
+    function sfxAtlantea() {
+      playTone(523.25, 0.14, 'triangle', 0.07, 0.0);
+      playTone(659.25, 0.14, 'triangle', 0.07, 0.08);
+      playTone(783.99, 0.16, 'triangle', 0.08, 0.16);
+      playTone(1046.5, 0.42, 'triangle', 0.08, 0.24);
+    }
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('icon-sound').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) sfxPin();
+    });
+
+    // =========================================================================
+    // 2. GRADI DI RARITÀ & NOMI ITALIANI
+    // =========================================================================
+    const TIERS = [
+      { key: 'ATLANTEA', label: 'ATLANTEA', leghe: 100, color: '#E3B330', border: '#2C2016', text: '#2C2016' },
+      { key: 'MAESTRO',  label: 'MAESTRO',  leghe: 85,  color: '#7B5E8C', border: '#4A3459', text: '#4A3459' },
+      { key: 'ESPERTO',  label: 'ESPERTO',  leghe: 70,  color: '#C86452', border: '#8C3128', text: '#8C3128' },
+      { key: 'CADETTO',  label: 'CADETTO',  leghe: 55,  color: '#5E8C68', border: '#35573C', text: '#35573C' },
+      { key: 'NOVIZIO',  label: 'NOVIZIO',  leghe: 40,  color: '#C4B393', border: '#614E3C', text: '#614E3C' }
+    ];
+
+    function tierInfo(key) {
+      return TIERS.find(t => t.key === key) || {
+        key: 'FUORI', label: 'FUORI ROTTA', leghe: 0, color: '#466078', border: '#8C3128', text: '#466078'
+      };
+    }
+
+    const IT_NAMES = {
+      AFG:'Afghanistan', AGO:'Angola', ALB:'Albania', AND:'Andorra', ARE:'Emirati Arabi',
+      ARG:'Argentina', ARM:'Armenia', AUS:'Australia', AUT:'Austria', AZE:'Azerbaigian',
+      BDI:'Burundi', BEL:'Belgio', BEN:'Benin', BFA:'Burkina Faso', BGD:'Bangladesh',
+      BGR:'Bulgaria', BIH:'Bosnia ed Erzegovina', BLR:'Bielorussia', BLZ:'Belize',
+      BOL:'Bolivia', BRA:'Brasile', BRN:'Brunei', BTN:'Bhutan', BWA:'Botswana',
+      CAF:'Rep. Centrafricana', CAN:'Canada', CHE:'Svizzera', CHL:'Cile', CHN:'Cina',
+      CIV:'Costa d’Avorio', CMR:'Camerun', COD:'Rep. Dem. del Congo', COG:'Rep. del Congo',
+      COL:'Colombia', CRI:'Costa Rica', CUB:'Cuba', CYP:'Cipro', CZE:'Rep. Ceca',
+      DEU:'Germania', DJI:'Gibuti', DNK:'Danimarca', DOM:'Rep. Dominicana', DZA:'Algeria',
+      ECU:'Ecuador', EGY:'Egitto', ERI:'Eritrea', ESP:'Spagna', EST:'Estonia', ETH:'Etiopia',
+      FIN:'Finlandia', FJI:'Figi', FRA:'Francia', GAB:'Gabon', GBR:'Regno Unito',
+      GEO:'Georgia', GHA:'Ghana', GIN:'Guinea', GMB:'Gambia', GNB:'Guinea-Bissau',
+      GNQ:'Guinea Equatoriale', GRC:'Grecia', GRL:'Groenlandia', GTM:'Guatemala',
+      GUY:'Guyana', HND:'Honduras', HRV:'Croazia', HTI:'Haiti', HUN:'Ungheria',
+      IDN:'Indonesia', IND:'India', IRL:'Irlanda', IRN:'Iran', IRQ:'Iraq', ISL:'Islanda',
+      ISR:'Israele', ITA:'Italia', JAM:'Giamaica', JOR:'Giordania', JPN:'Giappone',
+      KAZ:'Kazakistan', KEN:'Kenya', KGZ:'Kirghizistan', KHM:'Cambogia', KOR:'Corea del Sud',
+      KWT:'Kuwait', LAO:'Laos', LBN:'Libano', LBR:'Liberia', LBY:'Libia', LKA:'Sri Lanka',
+      LSO:'Lesotho', LTU:'Lituania', LUX:'Lussemburgo', LVA:'Lettonia', MAR:'Marocco',
+      MDA:'Moldavia', MDG:'Madagascar', MEX:'Messico', MKD:'Macedonia del Nord',
+      MLI:'Mali', MLT:'Malta', MMR:'Myanmar', MNE:'Montenegro', MNG:'Mongolia',
+      MOZ:'Mozambico', MRT:'Mauritania', MWI:'Malawi', MYS:'Malesia', NAM:'Namibia',
+      NER:'Niger', NGA:'Nigeria', NIC:'Nicaragua', NLD:'Paesi Bassi', NOR:'Norvegia',
+      NPL:'Nepal', NZL:'Nuova Zelanda', OMN:'Oman', PAK:'Pakistan', PAN:'Panama',
+      PER:'Perù', PHL:'Filippine', PNG:'Papua Nuova Guinea', POL:'Polonia',
+      PRK:'Corea del Nord', PRT:'Portogallo', PRY:'Paraguay', QAT:'Qatar', ROU:'Romania',
+      RUS:'Russia', RWA:'Ruanda', SAU:'Arabia Saudita', SDN:'Sudan', SEN:'Senegal',
+      SLB:'Isole Salomone', SLE:'Sierra Leone', SLV:'El Salvador', SOM:'Somalia',
+      SRB:'Serbia', SSD:'Sud Sudan', SUR:'Suriname', SVK:'Slovacchia', SVN:'Slovenia',
+      SWE:'Svezia', SWZ:'Eswatini', SYR:'Siria', TCD:'Ciad', TGO:'Togo', THA:'Thailandia',
+      TJK:'Tagikistan', TKM:'Turkmenistan', TLS:'Timor Est', TUN:'Tunisia', TUR:'Turchia',
+      TWN:'Taiwan', TZA:'Tanzania', UGA:'Uganda', UKR:'Ucraina', URY:'Uruguay',
+      USA:'Stati Uniti', UZB:'Uzbekistan', VEN:'Venezuela', VNM:'Vietnam', VUT:'Vanuatu',
+      YEM:'Yemen', ZAF:'Sudafrica', ZMB:'Zambia', ZWE:'Zimbabwe'
+    };
+
+    function countryName(iso, fallback) {
+      return IT_NAMES[iso] || fallback || iso;
+    }
+
+    // =========================================================================
+    // 3. I 10 LIVELLI (50 DOMANDE GEOGRAFICHE IN ITALIANO)
+    // =========================================================================
+    const LEVELS = [
+      {
+        id: 1, name: "Porto d'Avorio", subtitle: "Confini celebri e l'Equatore",
+        questions: [
+          {
+            prompt: "Piazza il pin su un Paese che confina via terra con la Francia",
+            hint: "Non guardare solo in Europa: la Francia ha un vasto territorio in Sud America!",
+            fact: "Grazie alla Guyana Francese, il confine più lungo della Francia è con il Brasile.",
+            tiers: { ATLANTEA: ['SUR'], MAESTRO: ['LUX', 'BRA'], ESPERTO: ['CHE'], CADETTO: ['BEL'], NOVIZIO: ['ITA', 'ESP', 'DEU'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese attraversato dall’Equatore",
+            hint: "Passa per il Sud America settentrionale, l'Africa centrale e l'Indonesia.",
+            fact: "L’Equatore attraversa esattamente 13 Stati nel mondo.",
+            tiers: { ATLANTEA: ['GAB', 'COG', 'SOM'], MAESTRO: ['UGA', 'ECU'], ESPERTO: ['COD', 'KEN'], CADETTO: ['COL'], NOVIZIO: ['BRA', 'IDN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese dell’UE senza sbocco sul mare",
+            hint: "Si trovano tutti nell'Europa centrale o orientale.",
+            fact: "Solo cinque Paesi membri dell'UE non toccano alcun mare.",
+            tiers: { ATLANTEA: ['LUX'], MAESTRO: ['SVK'], ESPERTO: ['CZE'], CADETTO: ['HUN'], NOVIZIO: ['AUT'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese che confina via terra con la Cina",
+            hint: "La Cina tocca 14 nazioni, incluse piccole terre himalayane.",
+            fact: "Insieme alla Russia, la Cina detiene il record di confini terrestri (14).",
+            tiers: { ATLANTEA: ['BTN', 'TJK', 'AFG'], MAESTRO: ['KGZ', 'LAO'], ESPERTO: ['NPL', 'MMR', 'PRK'], CADETTO: ['KAZ', 'VNM', 'PAK'], NOVIZIO: ['RUS', 'IND', 'MNG'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese bagnato dal Mar Mediterraneo",
+            hint: "Considera anche la sponda balcanica orientale e il Medio Oriente.",
+            fact: "Ventuno Paesi si affacciano sulle coste del Mediterraneo.",
+            tiers: { ATLANTEA: ['SVN', 'BIH', 'MNE'], MAESTRO: ['ALB', 'LBN', 'CYP'], ESPERTO: ['HRV', 'LBY', 'TUN', 'DZA', 'SYR'], CADETTO: ['MAR', 'ISR', 'GRC', 'TUR', 'EGY'], NOVIZIO: ['ITA', 'FRA', 'ESP'] }
+          }
+        ]
+      },
+      {
+        id: 2, name: "Baia dei Fiumi", subtitle: "Danubio, Nilo, Mekong e grandi catene",
+        questions: [
+          {
+            prompt: "Piazza il pin su un Paese attraversato dal fiume Danubio",
+            hint: "Nasce in Germania e sfocia nel Mar Nero toccando 10 Stati.",
+            fact: "Il Danubio bagna più capitali europee di qualsiasi altro fiume.",
+            tiers: { ATLANTEA: ['MDA', 'BGR'], MAESTRO: ['SRB', 'HRV', 'SVK'], ESPERTO: ['ROU', 'UKR'], CADETTO: ['HUN'], NOVIZIO: ['DEU', 'AUT'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese del bacino del fiume Nilo",
+            hint: "Risali il fiume ben oltre l'Egitto, fino ai Grandi Laghi.",
+            fact: "Il Nilo scorre verso nord per oltre 6.600 km attraverso 11 Paesi.",
+            tiers: { ATLANTEA: ['BDI', 'RWA', 'ERI'], MAESTRO: ['TZA', 'SSD', 'COD'], ESPERTO: ['UGA', 'KEN'], CADETTO: ['ETH', 'SDN'], NOVIZIO: ['EGY'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese attraversato dal fiume Mekong",
+            hint: "Scorre attraverso il cuore del Sud-est asiatico.",
+            fact: "Il Mekong sostiene l'agricoltura di decine di milioni di persone.",
+            tiers: { ATLANTEA: ['LAO'], MAESTRO: ['MMR'], ESPERTO: ['KHM'], CADETTO: ['THA', 'VNM'], NOVIZIO: ['CHN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese che ospita parte dell’Himalaya",
+            hint: "Tra India settentrionale, altopiano tibetano e valli di alta quota.",
+            fact: "Le vette himalayane toccano cinque nazioni asiatiche.",
+            tiers: { ATLANTEA: ['BTN'], MAESTRO: ['AFG'], ESPERTO: ['PAK', 'NPL'], CADETTO: ['IND'], NOVIZIO: ['CHN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese che confina via terra con il Brasile",
+            hint: "Solo Cile ed Ecuador non confinano con il Brasile in Sud America.",
+            fact: "Il Brasile confina con quasi tutto il continente sudamericano.",
+            tiers: { ATLANTEA: ['SUR', 'GUY'], MAESTRO: ['PRY', 'URY'], ESPERTO: ['BOL', 'VEN'], CADETTO: ['PER', 'COL'], NOVIZIO: ['ARG'] }
+          }
+        ]
+      },
+      {
+        id: 3, name: "Stretto dei Tropici", subtitle: "Paralleli, meridiani e fusi orari",
+        questions: [
+          {
+            prompt: "Piazza il pin su un Paese attraversato dal Tropico del Cancro",
+            hint: "Taglia il Sahara, la penisola arabica, l'India e il Messico.",
+            fact: "Segna il punto più a nord in cui il Sole arriva allo zenit.",
+            tiers: { ATLANTEA: ['OMN', 'MRT'], MAESTRO: ['NER', 'TCD', 'ARE', 'TWN'], ESPERTO: ['MLI', 'LBY', 'BGD', 'MMR'], CADETTO: ['DZA', 'SAU', 'IND'], NOVIZIO: ['MEX', 'EGY', 'CHN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese attraversato dal meridiano di Greenwich (0°)",
+            hint: "Scende da Londra attraverso Francia, Spagna e Africa occidentale.",
+            fact: "Il meridiano 0° è il riferimento mondiale per la longitudine.",
+            tiers: { ATLANTEA: ['TGO', 'BFA'], MAESTRO: ['MLI', 'GHA'], ESPERTO: ['DZA'], CADETTO: ['ESP', 'FRA'], NOVIZIO: ['GBR'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese attraversato dal Circolo Polare Artico",
+            hint: "Otto nazioni toccano il regno del sole di mezzanotte.",
+            fact: "Nel solstizio d'estate il sole non tramonta mai sopra questo parallelo.",
+            tiers: { ATLANTEA: ['GRL'], MAESTRO: ['ISL'], ESPERTO: ['FIN', 'NOR'], CADETTO: ['SWE', 'CAN'], NOVIZIO: ['RUS', 'USA'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese che usa più di un fuso orario",
+            hint: "Contano anche i territori e le isole d'oltremare!",
+            fact: "La Francia detiene il record assoluto di fusi orari al mondo.",
+            tiers: { ATLANTEA: ['COD', 'PRT'], MAESTRO: ['KAZ', 'MNG', 'ESP'], ESPERTO: ['CHL', 'MEX', 'IDN'], CADETTO: ['AUS', 'BRA', 'FRA', 'GBR'], NOVIZIO: ['RUS', 'USA', 'CAN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese interamente nell’emisfero australe",
+            hint: "Tutto il territorio nazionale deve stare a sud dell'Equatore.",
+            fact: "L'emisfero australe ospita molta meno terraferma di quello boreale.",
+            tiers: { ATLANTEA: ['LSO', 'SWZ', 'FJI'], MAESTRO: ['MWI', 'NAM', 'BWA'], ESPERTO: ['URY', 'PRY', 'MDG', 'ZWE', 'ZMB'], CADETTO: ['BOL', 'PER', 'AGO', 'MOZ'], NOVIZIO: ['AUS', 'ARG', 'NZL', 'ZAF', 'CHL'] }
+          }
+        ]
+      },
+      {
+        id: 4, name: "Costa dei Simboli", subtitle: "Bandiere, colori e stemmi",
+        questions: [
+          {
+            prompt: "Piazza il pin su un Paese la cui bandiera include il colore arancione",
+            hint: "Valgono anche piccoli stemmi o dettagli centrali.",
+            fact: "Solo una dozzina di bandiere nazionali al mondo sfoggia l'arancione.",
+            tiers: { ATLANTEA: ['SLV', 'NIC'], MAESTRO: ['ZMB', 'BTN'], ESPERTO: ['ARM', 'CYP', 'LKA'], CADETTO: ['CIV', 'IRL', 'NER'], NOVIZIO: ['IND'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese con bandiera di soli due colori",
+            hint: "Pensa ai bicolori rosso-bianco o blu-giallo.",
+            fact: "Molte tra le bandiere più antiche al mondo usano solo due tinte.",
+            tiers: { ATLANTEA: ['IDN', 'GRL'], MAESTRO: ['QAT', 'UKR'], ESPERTO: ['FIN', 'SWE', 'AUT', 'DNK'], CADETTO: ['CHE', 'GRC', 'ISR', 'POL'], NOVIZIO: ['JPN', 'CAN', 'TUR'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese con una pianta o foglia sulla bandiera",
+            hint: "Non c'è solo l'acero canadese: guarda in Medio Oriente o in Centro America.",
+            fact: "Il cedro del Libano è un simbolo millenario celebrato sulla sua bandiera.",
+            tiers: { ATLANTEA: ['LBN', 'GNQ'], MAESTRO: ['CYP', 'BLZ'], ESPERTO: ['MEX'], CADETTO: ['BRA'], NOVIZIO: ['CAN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese con una stella sola sulla bandiera",
+            hint: "Guarda in Africa settentrionale, Sud-est asiatico o Caraibi.",
+            fact: "La stella solitaria simboleggia spesso unità e indipendenza.",
+            tiers: { ATLANTEA: ['SOM', 'DJI'], MAESTRO: ['VNM', 'MAR', 'CMR'], ESPERTO: ['SEN', 'GHA', 'CUB'], CADETTO: ['CHL', 'TUR'], NOVIZIO: ['TUR'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese nordico o scandinavo",
+            hint: "Molti condividono la celebre croce scandinava.",
+            fact: "La Dannebrog danese è la bandiera nazionale più antica ancora in uso.",
+            tiers: { ATLANTEA: ['GRL'], MAESTRO: ['ISL'], ESPERTO: ['FIN'], CADETTO: ['DNK', 'NOR'], NOVIZIO: ['SWE'] }
+          }
+        ]
+      },
+      {
+        id: 5, name: "Voci delle Americhe", subtitle: "Lingue, istmi e frontiere del Nuovo Mondo",
+        questions: [
+          {
+            prompt: "Piazza il pin su un Paese del Sud America dove si parla spagnolo",
+            hint: "Escludi Brasile, Guyana e Suriname.",
+            fact: "Lo spagnolo è lingua ufficiale in 9 nazioni sudamericane.",
+            tiers: { ATLANTEA: ['PRY', 'URY'], MAESTRO: ['BOL', 'ECU'], ESPERTO: ['VEN', 'PER'], CADETTO: ['CHL', 'COL'], NOVIZIO: ['ARG'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese sudamericano dove NON si parla spagnolo",
+            hint: "Pensa ai territori di origine portoghese, inglese e olandese.",
+            fact: "Il Suriname è l'unico Paese delle Americhe con l'olandese come lingua ufficiale.",
+            tiers: { ATLANTEA: ['SUR'], MAESTRO: ['GUY'], ESPERTO: ['GUY'], CADETTO: ['BRA'], NOVIZIO: ['BRA'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese dell’America Centrale (istmo)",
+            hint: "Il ponte di terra tra Messico e Colombia.",
+            fact: "L'istmo ospita sette nazioni ricchissime di biodiversità.",
+            tiers: { ATLANTEA: ['BLZ', 'SLV'], MAESTRO: ['HND', 'NIC'], ESPERTO: ['GTM', 'CRI'], CADETTO: ['PAN'], NOVIZIO: ['MEX'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese delle Americhe senza sbocco sul mare",
+            hint: "Si trovano entrambi nel cuore del Sud America.",
+            fact: "Bolivia e Paraguay sono le uniche due nazioni americane senza costa.",
+            tiers: { ATLANTEA: ['PRY'], MAESTRO: ['PRY'], ESPERTO: ['BOL'], CADETTO: ['BOL'], NOVIZIO: ['BOL'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese insulare dei Caraibi",
+            hint: "Guarda tra le Grandi Antille a sud degli Stati Uniti.",
+            fact: "I Caraibi racchiudono centinaia di isole e culture uniche.",
+            tiers: { ATLANTEA: ['JAM'], MAESTRO: ['HTI'], ESPERTO: ['DOM'], CADETTO: ['CUB'], NOVIZIO: ['CUB'] }
+          }
+        ]
+      },
+      {
+        id: 6, name: "Sabbie d'Africa", subtitle: "Lingue, corno d'Africa e terre interne",
+        questions: [
+          {
+            prompt: "Piazza il pin su un Paese africano di lingua ufficiale francese",
+            hint: "Moltissimi Stati dell'Africa occidentale e centrale.",
+            fact: "Gran parte dei francofoni nel mondo vive nel continente africano.",
+            tiers: { ATLANTEA: ['TGO', 'BEN', 'DJI'], MAESTRO: ['GAB', 'COG', 'CAF', 'RWA', 'BDI'], ESPERTO: ['NER', 'TCD', 'MLI', 'BFA', 'GIN'], CADETTO: ['CIV', 'CMR', 'COD', 'MDG'], NOVIZIO: ['SEN', 'MAR', 'DZA', 'TUN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese africano di lingua ufficiale portoghese",
+            hint: "Coste atlantiche e sud-orientali del continente.",
+            fact: "Insieme formano il gruppo dei Paesi PALOP.",
+            tiers: { ATLANTEA: ['GNB'], MAESTRO: ['MOZ'], ESPERTO: ['AGO'], CADETTO: ['MOZ'], NOVIZIO: ['AGO'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese del Corno d’Africa",
+            hint: "La penisola orientale tra Mar Rosso e Oceano Indiano.",
+            fact: "Il Corno d'Africa è una delle regioni più antiche della storia umana.",
+            tiers: { ATLANTEA: ['DJI'], MAESTRO: ['ERI'], ESPERTO: ['SOM'], CADETTO: ['ETH'], NOVIZIO: ['KEN', 'SDN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese africano senza sbocco sul mare",
+            hint: "Guarda nel Sahel, nell'Africa centrale o australe.",
+            fact: "L'Africa conta ben 16 Stati privi di accesso diretto al mare.",
+            tiers: { ATLANTEA: ['LSO', 'SWZ', 'MWI'], MAESTRO: ['BDI', 'RWA', 'BWA'], ESPERTO: ['ZMB', 'ZWE', 'UGA', 'CAF'], CADETTO: ['TCD', 'NER', 'MLI', 'BFA'], NOVIZIO: ['ETH', 'SSD'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese dell’Africa australe (sud)",
+            hint: "La parte meridionale del continente, sotto il Tropico del Capricorno.",
+            fact: "Il Capo di Buona Speranza fu doppiato nel 1488 da Bartolomeo Diaz.",
+            tiers: { ATLANTEA: ['LSO', 'SWZ'], MAESTRO: ['BWA', 'NAM'], ESPERTO: ['ZWE', 'MOZ'], CADETTO: ['ZAF'], NOVIZIO: ['ZAF'] }
+          }
+        ]
+      },
+      {
+        id: 7, name: "Vette d'Asia", subtitle: "Steppe, penisola arabica e mari orientali",
+        questions: [
+          {
+            prompt: "Piazza il pin su un Paese della Penisola Arabica",
+            hint: "Compresa tra il Mar Rosso a ovest e il Golfo Persico a est.",
+            fact: "È la penisola più vasta della Terra per superficie.",
+            tiers: { ATLANTEA: ['KWT'], MAESTRO: ['QAT', 'OMN'], ESPERTO: ['YEM'], CADETTO: ['ARE', 'JOR'], NOVIZIO: ['SAU'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese senza sbocco sul mare in Asia Centrale",
+            hint: "Le grandi steppe tra Mar Caspio, Cina e Russia.",
+            fact: "L'Uzbekistan è doppiamente senza sbocco sul mare.",
+            tiers: { ATLANTEA: ['TJK'], MAESTRO: ['UZB', 'KGZ', 'TKM'], ESPERTO: ['AFG'], CADETTO: ['KAZ'], NOVIZIO: ['MNG'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese che confina via terra con la Russia",
+            hint: "Dalla Norvegia fino alla penisola coreana.",
+            fact: "La Russia è lo Stato più esteso del pianeta e confina con 14 nazioni.",
+            tiers: { ATLANTEA: ['PRK', 'AZE'], MAESTRO: ['GEO', 'EST', 'LVA', 'LTU'], ESPERTO: ['BLR', 'MNG', 'KAZ'], CADETTO: ['NOR', 'FIN', 'POL'], NOVIZIO: ['CHN', 'UKR'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese insulare in Asia o in Africa",
+            hint: "Isole del Mediterraneo orientale, Oceano Indiano o Pacifico.",
+            fact: "Gli Stati insulari non hanno confini terrestri continui con altri continenti.",
+            tiers: { ATLANTEA: ['BRN', 'CYP'], MAESTRO: ['TWN', 'LKA'], ESPERTO: ['MDG'], CADETTO: ['PHL'], NOVIZIO: ['JPN', 'IDN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese affacciato sul Mar Nero",
+            hint: "Collega Europa orientale, Balcani, Caucaso e Anatolia.",
+            fact: "Il Mar Nero comunica con il Mediterraneo tramite il Bosforo.",
+            tiers: { ATLANTEA: ['GEO'], MAESTRO: ['BGR'], ESPERTO: ['ROU'], CADETTO: ['UKR'], NOVIZIO: ['TUR', 'RUS'] }
+          }
+        ]
+      },
+      {
+        id: 8, name: "Arcipelaghi del Sud", subtitle: "Oceania e grandi isole remote",
+        questions: [
+          {
+            prompt: "Piazza il pin su un Paese che fa parte dell’Oceania",
+            hint: "Oltre a Australia e Nuova Zelanda ci sono arcipelaghi nel Pacifico.",
+            fact: "L'Oceania comprende oltre 10.000 isole sparse nel Pacifico.",
+            tiers: { ATLANTEA: ['VUT', 'SLB'], MAESTRO: ['FJI'], ESPERTO: ['PNG'], CADETTO: ['NZL'], NOVIZIO: ['AUS'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese del Sud-est asiatico affacciato sul Pacifico",
+            hint: "Arcipelaghi equatoriali e penisole orientali.",
+            fact: "L'Indonesia è il più grande Stato arcipelago del mondo.",
+            tiers: { ATLANTEA: ['BRN', 'TLS'], MAESTRO: ['KHM'], ESPERTO: ['MYS'], CADETTO: ['VNM', 'PHL'], NOVIZIO: ['IDN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese bagnato dall’Oceano Indiano",
+            hint: "Dalla costa orientale africana fino all'Australia occidentale.",
+            fact: "L'Oceano Indiano è il terzo oceano per estensione sulla Terra.",
+            tiers: { ATLANTEA: ['OMN', 'MOZ'], MAESTRO: ['TZA', 'MDG', 'SOM'], ESPERTO: ['LKA', 'KEN', 'YEM'], CADETTO: ['ZAF', 'PAK', 'THA'], NOVIZIO: ['IND', 'AUS', 'IDN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese il cui nome in italiano inizia per M",
+            hint: "Cerca tra Nord Africa, Asia, Europa e America Centrale.",
+            fact: "Dalla Mauritania al Messico, moltissimi Stati iniziano con la lettera M.",
+            tiers: { ATLANTEA: ['MDA', 'MNE', 'MKD'], MAESTRO: ['MRT', 'MLI', 'MWI', 'MMR'], ESPERTO: ['MNG', 'MOZ', 'MYS'], CADETTO: ['MDG', 'MAR'], NOVIZIO: ['MEX'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese attraversato dal Tropico del Capricorno",
+            hint: "Nell'emisfero australe, tra Sud America, Africa e Australia.",
+            fact: "Segna il punto più a sud in cui il Sole raggiunge lo zenit.",
+            tiers: { ATLANTEA: ['PRY', 'BWA'], MAESTRO: ['NAM', 'MOZ'], ESPERTO: ['MDG', 'CHL'], CADETTO: ['ZAF', 'ARG'], NOVIZIO: ['BRA', 'AUS'] }
+          }
+        ]
+      },
+      {
+        id: 9, name: "Rotte dei Balcani", subtitle: "Europa centrale, Baltico e Adriatico",
+        questions: [
+          {
+            prompt: "Piazza il pin su un Paese affacciato sul Mar Adriatico",
+            hint: "Tra la penisola italiana e la costa balcanica.",
+            fact: "L'Adriatico è un braccio stretto del Mediterraneo tra Italia e Balcani.",
+            tiers: { ATLANTEA: ['BIH', 'MNE'], MAESTRO: ['SVN'], ESPERTO: ['ALB'], CADETTO: ['HRV'], NOVIZIO: ['ITA'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese affacciato sul Mar Baltico",
+            hint: "Europa settentrionale e orientale, dalle repubbliche baltiche alla Germania.",
+            fact: "Le repubbliche baltiche si trovano lungo la costa orientale del mare.",
+            tiers: { ATLANTEA: ['LVA', 'LTU'], MAESTRO: ['EST'], ESPERTO: ['FIN', 'DNK'], CADETTO: ['POL', 'DEU'], NOVIZIO: ['SWE', 'RUS'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese europeo attraversato dalle Alpi",
+            hint: "Una delle catene montuose più celebri d'Europa.",
+            fact: "L'arco alpino si estende dalla Francia fino alla Slovenia.",
+            tiers: { ATLANTEA: ['SVN'], MAESTRO: ['DEU'], ESPERTO: ['AUT'], CADETTO: ['CHE'], NOVIZIO: ['ITA', 'FRA'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese europeo dove il confine con l'Italia è diretto",
+            hint: "Solo quattro grandi Paesi confinano a nord con l'Italia (oltre ai microstati).",
+            fact: "L'Italia confina con Francia, Svizzera, Austria e Slovenia.",
+            tiers: { ATLANTEA: ['SVN'], MAESTRO: ['AUT'], ESPERTO: ['CHE'], CADETTO: ['FRA'], NOVIZIO: ['FRA'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese che confina via terra con la Polonia",
+            hint: "Cuore dell'Europa centrale tra Baltico e Carpazi.",
+            fact: "La Polonia condivide i suoi confini con sette nazioni.",
+            tiers: { ATLANTEA: ['LTU', 'SVK'], MAESTRO: ['BLR'], ESPERTO: ['CZE'], CADETTO: ['UKR', 'RUS'], NOVIZIO: ['DEU'] }
+          }
+        ]
+      },
+      {
+        id: 10, name: "Terra di Atlantea", subtitle: "La prova finale dei Gran Cartografi",
+        questions: [
+          {
+            prompt: "Piazza il pin su un Paese il cui nome in italiano inizia per S",
+            hint: "Dalle foreste del Sud America agli Stati nordici europei.",
+            fact: "La lettera S racchiude alcuni degli Stati più piccoli e remoti.",
+            tiers: { ATLANTEA: ['SUR', 'SLB', 'SLE'], MAESTRO: ['SSD', 'SWZ', 'SEN'], ESPERTO: ['SOM', 'SVK', 'SVN', 'SYR', 'SRB'], CADETTO: ['SDN', 'LKA'], NOVIZIO: ['ESP', 'CHE', 'SWE', 'ZAF'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese il cui nome in italiano inizia per B",
+            hint: "Tra Himalaya, Balcani, Africa occidentale e Caraibi.",
+            fact: "Dal piccolo Bhutan al gigante Brasile.",
+            tiers: { ATLANTEA: ['BTN', 'BLZ', 'BDI'], MAESTRO: ['BEN', 'BFA', 'BWA', 'BRN'], ESPERTO: ['BIH', 'BGR', 'BLR'], CADETTO: ['BOL', 'BGD', 'BEL'], NOVIZIO: ['BRA'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese che confina sia con l'Atlantico che col Pacifico",
+            hint: "Pensa al ponte naturale tra Nord e Sud America.",
+            fact: "Solo pochi Paesi delle Americhe toccano entrambi gli oceani.",
+            tiers: { ATLANTEA: ['GTM', 'HND'], MAESTRO: ['CRI', 'NIC'], ESPERTO: ['PAN', 'COL'], CADETTO: ['CHL', 'MEX'], NOVIZIO: ['USA', 'CAN'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese che ha esattamente uno Stato confinante",
+            hint: "Pensa a penisole, regni incastonati o grandi isole divise.",
+            fact: "Il Lesotho è interamente circondato dal Sudafrica.",
+            tiers: { ATLANTEA: ['LSO', 'GMB'], MAESTRO: ['HTI', 'DOM'], ESPERTO: ['QAT', 'KOR'], CADETTO: ['PRT', 'IRL'], NOVIZIO: ['CAN', 'GBR'] }
+          },
+          {
+            prompt: "Piazza il pin su un Paese il cui nome in italiano inizia per Z o U",
+            hint: "Guarda in Africa meridionale, Europa orientale o Asia Centrale.",
+            fact: "Solo una manciata di nazioni inizia con la lettera Z o U.",
+            tiers: { ATLANTEA: ['ZMB', 'ZWE'], MAESTRO: ['UZB', 'URY'], ESPERTO: ['UGA'], CADETTO: ['UKR'], NOVIZIO: ['UKR'] }
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3B. GENERATORE PROCEDURALE DI 90 LIVELLI UNICI (LIVELLI 11 -> 100)
+    // =========================================================================
+    (function buildExtraLevels() {
+      const ALL_ISOS = Object.keys(IT_NAMES);
+
+      // Helper: costruisce tier bilanciati da un array di ISO validi
+      function makeTiers(isos) {
+        const clean = [...new Set(isos.filter(c => IT_NAMES[c]))];
+        if (!clean.length) return { ATLANTEA: ['SUR'], MAESTRO: ['LUX'], ESPERTO: ['CHE'], CADETTO: ['AUT'], NOVIZIO: ['ITA'] };
+        const t = { ATLANTEA: [], MAESTRO: [], ESPERTO: [], CADETTO: [], NOVIZIO: [] };
+        const keys = ['ATLANTEA', 'MAESTRO', 'ESPERTO', 'CADETTO', 'NOVIZIO'];
+        clean.forEach((iso, idx) => {
+          const k = keys[Math.min(keys.length - 1, Math.floor((idx / clean.length) * keys.length))];
+          t[k].push(iso);
+        });
+        keys.forEach(k => { if (!t[k].length) t[k].push(clean[clean.length - 1]); });
+        return t;
+      }
+
+      // Pool di domande uniche costruite dai veri dati geografici e linguistici
+      const QUESTION_POOL = [];
+
+      // 1) Domande per lettera iniziale (A..Z)
+      'ABCDEFGHIJKLMNPQRSTUVWZ'.split('').forEach(letter => {
+        const matches = ALL_ISOS.filter(iso => IT_NAMES[iso].toUpperCase().startsWith(letter));
+        if (matches.length >= 2) {
+          QUESTION_POOL.push({
+            prompt: `Piazza il pin su un Paese il cui nome in italiano inizia per «${letter}»`,
+            hint: `Cerca con calma tra tutti i continenti una nazione che comincia con la lettera ${letter}.`,
+            fact: `Sono ${matches.length} i Paesi in elenco che iniziano con la lettera «${letter}».`,
+            tiers: makeTiers(matches)
+          });
+        }
+      });
+
+      // 2) Domande per lettera finale (a, e, i, o, n, r, s, l, d, y, k)
+      ['a','e','i','o','n','r','s','l','d'].forEach(letter => {
+        const matches = ALL_ISOS.filter(iso => IT_NAMES[iso].toLowerCase().endsWith(letter));
+        if (matches.length >= 3) {
+          QUESTION_POOL.push({
+            prompt: `Piazza il pin su un Paese il cui nome in italiano termina per «${letter.toUpperCase()}»`,
+            hint: `Pronuncia il nome del Paese in italiano e controlla l'ultima lettera.`,
+            fact: `Ben ${matches.length} Paesi nella nostra carta terminano con la vocale/consonante «${letter.toUpperCase()}».`,
+            tiers: makeTiers(matches)
+          });
+        }
+      });
+
+      // 3) Domande per lunghezza del nome
+      [
+        { min: 4, max: 5, label: 'cortissimo (4 o 5 lettere)' },
+        { min: 6, max: 6, label: 'di esattamente 6 lettere' },
+        { min: 7, max: 7, label: 'di esattamente 7 lettere' },
+        { min: 8, max: 8, label: 'di esattamente 8 lettere' },
+        { min: 9, max: 10, label: 'lungo (9 o 10 lettere)' },
+        { min: 11, max: 30, label: 'molto lungo (11 o più lettere)' }
+      ].forEach(rule => {
+        const matches = ALL_ISOS.filter(iso => {
+          const len = IT_NAMES[iso].replace(/[^A-Za-zÀ-ÿ]/g, '').length;
+          return len >= rule.min && len <= rule.max;
+        });
+        if (matches.length >= 4) {
+          QUESTION_POOL.push({
+            prompt: `Piazza il pin su un Paese con un nome in italiano ${rule.label}`,
+            hint: `Conta solo le lettere del nome (senza spazi o apostrofi).`,
+            fact: `Esistono ${matches.length} Paesi con un nome ${rule.label}.`,
+            tiers: makeTiers(matches)
+          });
+        }
+      });
+
+      // 4) Domande tematiche regionali & fisiche verificate
+      const THEMES = [
+        { p: "un Paese europeo dell'area Schengen", h: "Include quasi tutta l'UE più Svizzera, Norvegia e Islanda.", f: "Lo spazio Schengen permette di viaggiare senza controlli alle frontiere interne.", isos: ['MLT','ISL','LUX','EST','LVA','LTU','SVN','SVK','HRV','HUN','CZE','DNK','FIN','NOR','SWE','AUT','BEL','NLD','PRT','GRC','POL','ESP','ITA','FRA','DEU','CHE'] },
+        { p: "un Paese membro della NATO", h: "Alleanza atlantica tra Nord America ed Europa.", f: "Fondata nel 1949, conta oggi oltre 30 Paesi membri.", isos: ['MNE','ALB','MKD','EST','LVA','LTU','SVN','SVK','HRV','CZE','HUN','BGR','ROU','ISL','NOR','DNK','FIN','SWE','BEL','NLD','LUX','PRT','GRC','POL','ESP','ITA','FRA','DEU','GBR','TUR','CAN','USA'] },
+        { p: "un Paese produttore storico di caffè", h: "Si trovano quasi tutti nella 'fascia del caffè' tra i due tropici.", f: "Brasile, Vietnam ed Etiopia guidano la produzione mondiale di caffè.", isos: ['BDI','RWA','YEM','LAO','PNG','HND','NIC','SLV','CRI','GTM','PER','ECU','KEN','UGA','TZA','IND','IDN','MEX','COL','ETH','VNM','BRA'] },
+        { p: "un Paese famoso per la produzione di cacao", h: "Concentrati in Africa occidentale e Sud America tropicale.", f: "Costa d'Avorio e Ghana producono insieme oltre metà del cacao mondiale.", isos: ['GNQ','SLE','LBR','TGO','BEN','PNG','PER','ECU','VEN','CMR','NGA','IDN','BRA','GHA','CIV'] },
+        { p: "un Paese attraversato dalla catena delle Ande", h: "La catena montuosa continentale più lunga della Terra, in Sud America.", f: "Le Ande si estendono per oltre 7.000 km lungo la costa pacifica.", isos: ['VEN','BOL','ECU','COL','PER','CHL','ARG'] },
+        { p: "un Paese attraversato dalle Montagne Rocciose", h: "Spina dorsale occidentale del Nord America.", f: "Si estendono dal Canada settentrionale al Nuovo Messico.", isos: ['CAN','USA'] },
+        { p: "un Paese che ospita una parte del deserto del Sahara", h: "Il più grande deserto caldo del pianeta, nel Nord Africa.", f: "Il Sahara copre circa 9 milioni di km², quasi quanto gli Stati Uniti.", isos: ['ESH','MRT','NER','TCD','MLI','SDN','TUN','LBY','MAR','DZA','EGY'] },
+        { p: "un Paese attraversato dal deserto del Gobi", h: "Grande deserto freddo dell'Asia orientale.", f: "Si estende tra Mongolia meridionale e Cina settentrionale.", isos: ['MNG','CHN'] },
+        { p: "un Paese affacciato sul Mar Rosso", h: "Braccio di mare tra Africa orientale e Penisola Arabica.", f: "È collegato al Mediterraneo tramite il Canale di Suez.", isos: ['DJI','ERI','JOR','ISR','YEM','SDN','SAU','EGY'] },
+        { p: "un Paese affacciato sul Golfo Persico", h: "Acque strategiche del Medio Oriente.", f: "Ospita alcune delle più grandi riserve energetiche del pianeta.", isos: ['KWT','QAT','ARE','OMN','IRQ','IRN','SAU'] },
+        { p: "un Paese affacciato sul Mar Caspio", h: "Il più grande lago chiuso del mondo, tra Europa e Asia.", f: "Non ha sbocchi diretti verso l'oceano.", isos: ['AZE','TKM','KAZ','IRN','RUS'] },
+        { p: "un Paese attraversato dal fiume Tigri o Eufrate", h: "La storica Mezzaluna Fertile del Medio Oriente.", f: "Qui nacquero le prime civiltà urbane della Mesopotamia.", isos: ['SYR','TUR','IRQ'] },
+        { p: "un Paese attraversato dal fiume Zambesi", h: "Famoso per le spettacolari Cascate Vittoria.", f: "Il Zambesi scorre attraverso sei Stati dell'Africa meridionale.", isos: ['BWA','AGO','NAM','ZWE','ZMB','MOZ'] },
+        { p: "un Paese attraversato dal fiume Niger", h: "Grande fiume dell'Africa occidentale con una caratteristica curva a nord.", f: "Sfocia nell'Atlantico formando il vasto Delta del Niger.", isos: ['GIN','BEN','MLI','NER','NGA'] },
+        { p: "un Paese attraversato dal fiume Rio delle Amazzoni", h: "Il fiume con la portata d'acqua più grande della Terra.", f: "Attraversa la foresta pluviale più estesa del pianeta.", isos: ['ECU','COL','PER','BRA'] },
+        { p: "un Paese dove si parla ufficialmente inglese", h: "Presente in Europa, Americhe, Africa, Asia e Oceania.", f: "L'inglese è lingua ufficiale o co-ufficiale in oltre 50 nazioni.", isos: ['BWA','LSO','SWZ','GMB','SLE','LBR','NAM','ZMB','ZWE','UGA','RWA','GUY','BLZ','JAM','NZL','PHL','IND','PAK','KEN','NGA','GHA','ZAF','IRL','AUS','CAN','GBR','USA'] },
+        { p: "un Paese dove si parla ufficialmente arabo", h: "Dal Marocco occidentale fino al Golfo Persico.", f: "L'arabo è una delle sei lingue ufficiali delle Nazioni Unite.", isos: ['DJI','SOM','MRT','LBN','JOR','QAT','KWT','OMN','YEM','SDN','TUN','LBY','SYR','IRQ','DZA','MAR','SAU','EGY'] },
+        { p: "un Paese dove si guida a sinistra", h: "Eredità storica britannica o scelte locali in Asia, Africa e Oceania.", f: "Circa il 35% della popolazione mondiale guida sul lato sinistro.", isos: ['SUR','GUY','LSO','SWZ','BWA','MWI','ZMB','ZWE','MOZ','NAM','CYP','IRL','LKA','THA','MYS','IDN','KEN','TZA','UGA','ZAF','PAK','IND','NZL','AUS','JPN','GBR'] },
+        { p: "un Paese con capitale che inizia con la lettera «B»", h: "Pensa a capitali europee, sudamericane o asiatiche famose.", f: "Berlino, Berna, Bruxelles, Budapest, Bucarest, Bogotà, Bangkok, Pechino (Beijing)...", isos: ['BIH','BTN','BGD','ROU','HUN','SRB','BEL','CHE','DEU','COL','THA','BRA','AZE','BLZ','COG','CZE','DNK'] },
+        { p: "un Paese che utilizza l'Euro come moneta", h: "I Paesi dell'Eurozona nell'Unione Europea.", f: "L'Euro è la moneta ufficiale di 20 Stati membri dell'UE.", isos: ['MLT','CYP','EST','LVA','LTU','SVN','SVK','HRV','FIN','IRL','AUT','BEL','NLD','PRT','GRC','ESP','ITA','FRA','DEU'] },
+        { p: "un Paese che fa parte della penisola balcanica", h: "Europa sud-orientale tra Adriatico, Ionio, Egeo e Mar Nero.", f: "I Balcani prendono il nome dall'omonima catena montuosa in Bulgaria.", isos: ['MNE','BIH','MKD','ALB','SVN','HRV','SRB','BGR','GRC'] },
+        { p: "un Paese che fa parte del Caucaso", h: "Regione montuosa tra Mar Nero e Mar Caspio.", f: "Il Monte Elbrus è la vetta più alta d'Europa.", isos: ['GEO','ARM','AZE','RUS'] },
+        { p: "un Paese dell'Africa occidentale", h: "Compreso tra il Sahara, l'Oceano Atlantico e il Golfo di Guinea.", f: "Una delle regioni più dinamiche e giovani al mondo.", isos: ['GNB','GMB','SLE','LBR','TGO','BEN','BFA','GIN','MRT','MLI','NER','SEN','CIV','GHA','NGA'] },
+        { p: "un Paese dell'Africa orientale", h: "Dai Grandi Laghi alle coste dell'Oceano Indiano.", f: "Ospita il Kilimangiaro e la spettacolare Rift Valley.", isos: ['DJI','ERI','BDI','RWA','MWI','MDG','SOM','UGA','TZA','KEN','ETH','MOZ'] },
+        { p: "un Paese che confina con l'Oceano Atlantico", h: "Sponda americana occidentale o sponda europea/africana orientale.", f: "L'Atlantico è il secondo oceano più vasto della Terra.", isos: ['SUR','GUY','GNB','GMB','SLE','LBR','TGO','BEN','GNQ','GAB','COG','NAM','AGO','SEN','CIV','GHA','CMR','NGA','URY','ARG','BRA','VEN','COL','MEX','CAN','USA','PRT','ESP','FRA','GBR','IRL','ISL','NOR','DNK','BEL','NLD','DEU','MAR','MRT','ZAF'] },
+        { p: "un Paese affacciato sul Mar dei Caraibi", h: "Centro America, Sud America settentrionale o Antille.", f: "Acque tropicali celebri per le barriere coralline.", isos: ['BLZ','HTI','DOM','JAM','HND','NIC','CRI','PAN','COL','VEN','CUB','MEX'] },
+        { p: "un Paese senza sbocco sul mare in Europa", h: "Circondata da altri Paesi europei, senza alcuna costa oceanica.", f: "Anche la Svizzera e l'Austria non hanno accesso diretto al mare.", isos: ['AND','LUX','MKD','MDA','BLR','SVK','SRB','CZE','HUN','AUT','CHE'] },
+        { p: "un Paese con una bandiera tricolore a bande verticali", h: "Tre fasce affiancate verticalmente.", f: "Lo stile nacque con il tricolore francese alla fine del Settecento.", isos: ['GIN','MLI','SEN','CIV','CMR','TCD','ROU','BEL','IRL','ITA','FRA','MEX','PER','NGA'] },
+        { p: "un Paese con una bandiera tricolore a bande orizzontali", h: "Tre fasce sovrapposte orizzontalmente.", f: "Molto diffusa in Europa centrale, Africa e Medio Oriente.", isos: ['EST','LVA','LTU','LUX','BGR','HUN','AUT','NLD','DEU','RUS','ARM','AZE','GAB','SLE','GHA','COL','ECU','VEN','BOL','PRY','ARG','IND','IRN','IRQ','SYR','YEM','EGY'] },
+        { p: "un Paese famoso per antiche piramidi o templi monumentali", h: "Non solo in Egitto: guarda anche in Sudan, Messico e Cambogia!", f: "Il Sudan ha più piramidi dell'Egitto, anche se più piccole.", isos: ['SDN','KHM','GTM','PER','MEX','IND','IDN','EGY'] },
+        { p: "un Paese che ospita vulcani attivi", h: "Lungo l'Anello di Fuoco del Pacifico, l'Islanda o il Mediterraneo.", f: "L'Indonesia ha il maggior numero di vulcani attivi al mondo.", isos: ['ISL','VUT','SLB','PNG','ECU','CHL','COL','GTM','CRI','NIC','PHL','JPN','IDN','ITA','USA','MEX'] },
+        { p: "un Paese attraversato dalla foresta pluviale tropicale", h: "Lungo la fascia equatoriale in America, Africa e Asia.", f: "Le foreste pluviali ospitano oltre la metà della biodiversità terrestre.", isos: ['SUR','GUY','GNQ','GAB','COG','COD','CMR','MYS','PNG','COL','PER','ECU','VEN','IDN','BRA'] }
+      ];
+
+      THEMES.forEach(th => {
+        QUESTION_POOL.push({
+          prompt: `Piazza il pin su ${th.p}`,
+          hint: th.h,
+          fact: th.f,
+          tiers: makeTiers(th.isos)
+        });
+      });
+
+      // 5) Domande combinate (Regione + Caratteristica) per arrivare ad oltre 450 domande uniche
+      const REGIONS = [
+        { name: 'Europa', isos: ['ALB','AND','AUT','BEL','BGR','BIH','BLR','CHE','CZE','DEU','DNK','ESP','EST','FIN','FRA','GBR','GRC','HRV','HUN','IRL','ISL','ITA','LTU','LUX','LVA','MDA','MKD','MNE','NLD','NOR','POL','PRT','ROU','RUS','SRB','SVK','SVN','SWE','UKR'] },
+        { name: 'Africa', isos: ['AGO','BDI','BEN','BFA','BWA','CAF','CIV','CMR','COD','COG','DJI','DZA','EGY','ERI','ETH','GAB','GHA','GIN','GMB','GNB','GNQ','KEN','LBR','LBY','LSO','MAR','MDG','MLI','MOZ','MRT','MWI','NAM','NER','NGA','RWA','SDN','SEN','SLE','SOM','SSD','SWZ','TCD','TGO','TUN','TZA','UGA','ZAF','ZMB','ZWE'] },
+        { name: 'Asia', isos: ['AFG','ARE','ARM','AZE','BGD','BRN','BTN','CHN','CYP','GEO','IDN','IND','IRN','IRQ','ISR','JOR','JPN','KAZ','KGZ','KHM','KOR','KWT','LAO','LBN','LKA','MMR','MNG','MYS','NPL','OMN','PAK','PHL','PRK','QAT','SAU','SYR','THA','TJK','TKM','TLS','TUR','TWN','UZB','VNM','YEM'] },
+        { name: 'Americhe', isos: ['ARG','BLZ','BOL','BRA','CAN','CHL','COL','CRI','CUB','DOM','ECU','GRL','GTM','GUY','HND','HTI','JAM','MEX','NIC','PAN','PER','PRY','SLV','SUR','URY','USA','VEN'] }
+      ];
+
+      REGIONS.forEach(reg => {
+        'ABCDEFGHILMNOPRSTUVWZ'.split('').forEach(letter => {
+          const matches = reg.isos.filter(iso => IT_NAMES[iso] && IT_NAMES[iso].toUpperCase().startsWith(letter));
+          if (matches.length >= 1) {
+            QUESTION_POOL.push({
+              prompt: `Piazza il pin su un Paese in ${reg.name} il cui nome inizia per «${letter}»`,
+              hint: `Restringi lo sguardo a: ${reg.name}.`,
+              fact: `In ${reg.name} ${matches.length === 1 ? 'c’è una sola nazione' : 'ci sono ' + matches.length + ' nazioni'} con iniziale «${letter}».`,
+              tiers: makeTiers(matches)
+            });
+          }
+        });
+
+        ['a','e','i','o','n','s','l','r'].forEach(end => {
+          const matches = reg.isos.filter(iso => IT_NAMES[iso] && IT_NAMES[iso].toLowerCase().endsWith(end));
+          if (matches.length >= 2) {
+            QUESTION_POOL.push({
+              prompt: `Piazza il pin su un Paese in ${reg.name} che finisce con «${end.toUpperCase()}»`,
+              hint: `Cerca solo in ${reg.name} e controlla l'ultima lettera del nome italiano.`,
+              fact: `In ${reg.name} ci sono ${matches.length} Paesi che terminano per «${end.toUpperCase()}».`,
+              tiers: makeTiers(matches)
+            });
+          }
+        });
+      });
+
+      const PREFIXES = [
+        'Capo', 'Baia', 'Stretto', 'Arcipelago', 'Isola', 'Costa', 'Porto', 'Faro',
+        'Rotta', 'Sabbie', 'Vette', 'Golfi', 'Terre', 'Laguna', 'Punta', 'Scogliera'
+      ];
+      const SUFFIXES = [
+        'd’Ambra', 'del Nord', 'del Sud', 'd’Oro', 'del Vento', 'di Giada',
+        'di Corallo', 'del Sole', 'delle Spezie', 'di Bronzo', 'delle Nebbie', 'd’Oltremare',
+        'del Tramonto', 'di Smeraldo', 'delle Stelle', 'd’Argento'
+      ];
+
+      // Crea 290 nuovi livelli (11 -> 300) divisi in 3 Mondi
+      let qCursor = 0;
+      for (let id = 11; id <= 300; id++) {
+        const qs = [];
+        for (let k = 0; k < 5; k++) {
+          qs.push(QUESTION_POOL[(qCursor + Math.floor(id / 13) + k * 7) % QUESTION_POOL.length]);
+          qCursor++;
+        }
+        const pref = PREFIXES[(id - 11) % PREFIXES.length];
+        const suff = SUFFIXES[Math.floor((id - 11) / PREFIXES.length) % SUFFIXES.length];
+        const worldNum = id <= 100 ? 1 : (id <= 200 ? 2 : 3);
+        const worldLabel = worldNum === 1 ? 'Terre Conosciute' : (worldNum === 2 ? 'Mari Inesplorati' : 'Oltre le Colonne');
+        LEVELS.push({
+          id,
+          world: worldNum,
+          name: `${pref} ${suff} ${id > 30 ? '· ' + ['II','III','IV','V','VI','VII','VIII','IX','X'][Math.floor((id - 11) / 30) % 9] : ''}`.trim(),
+          subtitle: `Mondo ${worldNum} (${worldLabel}) · Spedizione ${id} di 300`,
+          questions: qs
+        });
+      }
+    })();
+
+    const WORLDS = [
+      { id: 1, label: 'Mondo I · Terre Conosciute', range: '1–100', start: 1, end: 100 },
+      { id: 2, label: 'Mondo II · Mari Inesplorati', range: '101–200', start: 101, end: 200 },
+      { id: 3, label: 'Mondo III · Oltre le Colonne', range: '201–300', start: 201, end: 300 }
+    ];
+    let selectedWorldId = 1;
+
+    // =========================================================================
+    // 4. SALVATAGGIO LOCALE (100% client-side, localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'atlantea_progress_v2';
+    let progress = { unlockedMax: 1, bestScores: {}, bestAtlantea: {} };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          progress = {
+            unlockedMax: Math.max(1, Math.min(LEVELS.length, Number(parsed.unlockedMax) || 1)),
+            bestScores: parsed.bestScores || {},
+            bestAtlantea: parsed.bestAtlantea || {}
+          };
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. STATO DI GIOCO
+    // =========================================================================
+    let map = null;
+    let geoLayer = null;
+    let isoToLayer = {};
+    let isoToCenter = {};
+    let mapGoldLabels = [];
+
+    let currentLevelIdx = 0;
+    let currentQIdx = 0;
+    let totalLeghe = 0;
+    let compassCharges = 1;
+    let compassArmed = false;
+    let hintUsedThisQ = false;
+    let isLocked = false;
+    let inSummaryMode = false;
+
+    let draftPinMarker = null;
+    let draftSelection = null;
+    let history = [];
+    let resetArmed = false;
+
+    let solValidList = [];
+    let solCardIdx = 0;
+    let solActiveQIdx = 0;
+
+    // =========================================================================
+    // 6. GRATICOLO GEOGRAFICO (Meridiani e Paralleli ogni 30°)
+    // =========================================================================
+    function addGraticule() {
+      const style = { color: 'rgba(44,32,22,0.14)', weight: 0.8, interactive: false };
+      for (let lat = -60; lat <= 60; lat += 30) {
+        L.polyline([[lat, -180], [lat, 180]], lat === 0
+          ? { color: 'rgba(140,49,40,0.28)', weight: 1, dashArray: '5,5', interactive: false }
+          : style
+        ).addTo(map);
+      }
+      for (let lng = -180; lng <= 180; lng += 30) {
+        L.polyline([[-80, lng], [80, lng]], lng === 0
+          ? { color: 'rgba(140,49,40,0.24)', weight: 1, dashArray: '5,5', interactive: false }
+          : style
+        ).addTo(map);
+      }
+    }
+
+    // =========================================================================
+    // 7. HOME MENU PULITO (10 livelli)
+    // =========================================================================
+    function getLevelRank(leghe) {
+      if (leghe >= 440) return 'Leggenda di Atlantea';
+      if (leghe >= 340) return 'Gran Cartografo';
+      if (leghe >= 240) return 'Esploratore';
+      if (leghe >= 140) return 'Timoniere';
+      return 'Mozzo';
+    }
+
+    function getNextPlayableLevelIdx() {
+      for (let i = 0; i < LEVELS.length; i++) {
+        if (progress.bestScores[LEVELS[i].id] === undefined) return i;
+      }
+      return Math.min(LEVELS.length - 1, Math.max(0, progress.unlockedMax - 1));
+    }
+
+    function renderHomeMenu() {
+      const tabsEl = document.getElementById('world-tabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = '';
+        WORLDS.forEach(w => {
+          const tBtn = document.createElement('button');
+          tBtn.type = 'button';
+          tBtn.className = 'world-tab' + (w.id === selectedWorldId ? ' active' : '');
+          tBtn.textContent = `${w.label} (${w.range})`;
+          tBtn.addEventListener('click', () => {
+            sfxPin();
+            selectedWorldId = w.id;
+            renderHomeMenu();
+          });
+          tabsEl.appendChild(tBtn);
+        });
+      }
+
+      const container = document.getElementById('levels-grid');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const activeWorld = WORLDS.find(w => w.id === selectedWorldId) || WORLDS[0];
+      LEVELS.forEach((lvl, idx) => {
+        if (lvl.id < activeWorld.start || lvl.id > activeWorld.end) return;
+
+        const unlocked = lvl.id <= progress.unlockedMax;
+        const best = progress.bestScores[lvl.id];
+        const isDone = best !== undefined;
+        const isCurrent = unlocked && !isDone;
+
+        const stateClass = isDone ? 'completed' : (isCurrent ? 'current' : 'locked');
+        const badgeClass = isDone ? 'done' : (isCurrent ? 'now' : '');
+        const badgeText = isDone ? `${best} leghe` : (isCurrent ? 'Attuale' : '🔒');
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `level-card ${unlocked ? 'unlocked' : 'locked'} ${stateClass}`;
+        card.disabled = !unlocked;
+        card.innerHTML = `
+          <div class="lc-top">
+            <span class="lc-num">Lv. ${lvl.id}</span>
+            <span class="lc-badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="lc-title">${lvl.name}</div>
+          <div class="lc-stats">${unlocked ? '5 tappe · Gioca ▶' : 'Completa il prec.'}</div>
+        `;
+
+        if (unlocked) {
+          card.addEventListener('click', () => {
+            sfxPin();
+            startLevel(idx);
+          });
+        }
+        container.appendChild(card);
+      });
+
+      // Blocco di fine raggiunta dopo il livello 300
+      if (activeWorld.end === 300) {
+        const endCard = document.createElement('div');
+        endCard.className = 'end-update-card';
+        endCard.innerHTML = `
+          <div class="end-update-kicker">Confine della Carta · Livello 300</div>
+          <div class="end-update-title">Fine raggiunta — In attesa di aggiornamento</div>
+          <p class="end-update-sub">Hai raggiunto l'ultima rotta attualmente tracciata nei 3 Mondi di Atlantea. Nuovi mondi e spedizioni arriveranno con il prossimo aggiornamento!</p>
+        `;
+        container.appendChild(endCard);
+      }
+
+      const nextIdx = getNextPlayableLevelIdx();
+      const playBtn = document.getElementById('btn-play-now');
+      if (playBtn) playBtn.textContent = `GIOCA LIVELLO ${LEVELS[nextIdx].id} ▶`;
+    }
+
+    function initMap() {
+      loadProgress();
+
+      map = L.map('map', {
+        center: [22, 12],
+        zoom: 2.25,
+        minZoom: 1.75,
+        maxZoom: 7.5,
+        zoomSnap: 0.25,
+        zoomDelta: 0.5,
+        wheelPxPerZoomLevel: 80,
+        worldCopyJump: true,
+        inertia: true,
+        inertiaDeceleration: 2800
+      });
+      map.attributionControl.addAttribution('Confini: Natural Earth / Open Data · Leaflet (BSD-2)');
+      addGraticule();
+
+      const primaryUrl = 'https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson';
+      const fallbackUrl = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
+
+      fetch(primaryUrl)
+        .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+        .catch(() => fetch(fallbackUrl).then(r => r.json()))
+        .then(data => {
+          geoLayer = L.geoJSON(data, {
+            style: defaultPolyStyle,
+            onEachFeature: (feature, layer) => {
+              const p = feature.properties || {};
+              const iso = p['ISO3166-1-Alpha-3'] || p.ISO_A3 || feature.id || '';
+              const rawName = p.name || p.ADMIN || iso;
+              const name = countryName(iso, rawName);
+
+              if (iso && iso !== '-99') {
+                isoToLayer[iso] = layer;
+                try { isoToCenter[iso] = layer.getBounds().getCenter(); } catch (e) {}
+              }
+
+              layer.bindTooltip(name, { className: 'atlas-tooltip', sticky: true, direction: 'top' });
+
+              layer.on({
+                mouseover: () => {
+                  if (isLocked || inSummaryMode) return;
+                  if (draftSelection && draftSelection.iso === iso) return;
+                  layer.setStyle({ fillColor: '#DECBA2', weight: 1.8, color: '#2C2016', dashArray: '' });
+                  layer.bringToFront();
+                },
+                mouseout: () => {
+                  if (isLocked || inSummaryMode) return;
+                  if (draftSelection && draftSelection.iso === iso) return;
+                  geoLayer.resetStyle(layer);
+                },
+                click: (e) => {
+                  if (isLocked || inSummaryMode || !iso || iso === '-99') return;
+                  placeDraftPin(iso, name, e.latlng);
+                }
+              });
+            }
+          }).addTo(map);
+
+          document.getElementById('map-loading').classList.add('hidden');
+          renderHomeMenu();
+          renderStepsBar();
+        })
+        .catch(() => {
+          document.getElementById('map-loading').innerHTML = `
+            <div class="map-loading-box paper-bg double-frame">
+              <div class="map-loading-title" style="color:#8C3128;">Errore di rete</div>
+              <p class="map-loading-sub">Impossibile caricare i confini. Verifica la connessione e ricarica.</p>
+            </div>
+          `;
+        });
+    }
+
+    function defaultPolyStyle() {
+      return {
+        fillColor: '#EAE0C9',
+        weight: 0.9,
+        opacity: 1,
+        color: '#614E3C',
+        dashArray: '2, 2',
+        fillOpacity: 0.96
+      };
+    }
+
+    function pinIcon(color = '#C88A3B', stroke = '#2C2016') {
+      return L.divIcon({
+        className: 'atlas-pin-icon',
+        html: `
+          <svg width="26" height="34" viewBox="0 0 28 36" fill="none" style="filter:drop-shadow(0 3px 4px rgba(0,0,0,0.42))">
+            <path d="M14 1.5C7.1 1.5 1.5 7.1 1.5 14C1.5 23.2 14 34.5 14 34.5C14 34.5 26.5 23.2 26.5 14C26.5 7.1 20.9 1.5 14 1.5Z" fill="${color}" stroke="${stroke}" stroke-width="2.2"/>
+            <circle cx="14" cy="14" r="5" fill="#F5EFE2" stroke="${stroke}" stroke-width="1.6"/>
+            <circle cx="14" cy="14" r="2" fill="#8C3128"/>
+          </svg>
+        `,
+        iconSize: [26, 34],
+        iconAnchor: [13, 33]
+      });
+    }
+
+    // =========================================================================
+    // 8. QUADRANTE DI ROTTA (5 GEMME)
+    // =========================================================================
+    function renderStepsBar() {
+      const bar = document.getElementById('steps-bar');
+      bar.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const gem = document.createElement('div');
+        gem.className = 'step-gem';
+        const h = history[i];
+        if (h) {
+          gem.style.backgroundColor = tierInfo(h.tier).color;
+          gem.title = `Tappa ${i + 1}: ${h.chosenName} (${tierInfo(h.tier).label})`;
+        } else if (!inSummaryMode && i === currentQIdx) {
+          gem.classList.add('active');
+        }
+        bar.appendChild(gem);
+      }
+      document.getElementById('q-done-count').textContent = `${history.length}/5`;
+      document.getElementById('q-leghe-val').textContent = String(totalLeghe);
+      document.getElementById('quadrant-rank').textContent = getLevelRank(totalLeghe);
+    }
+
+    // =========================================================================
+    // 9. FLUSSO DI GIOCO
+    // =========================================================================
+    function clearMap() {
+      if (draftPinMarker) { map.removeLayer(draftPinMarker); draftPinMarker = null; }
+      mapGoldLabels.forEach(m => map.removeLayer(m));
+      mapGoldLabels = [];
+      if (geoLayer) geoLayer.eachLayer(l => geoLayer.resetStyle(l));
+    }
+
+    function startLevel(idx) {
+      currentLevelIdx = idx;
+      currentQIdx = 0;
+      totalLeghe = 0;
+      compassCharges = 1;
+      compassArmed = false;
+      hintUsedThisQ = false;
+      history = [];
+      inSummaryMode = false;
+
+      const lvl = LEVELS[idx];
+      document.getElementById('sb-level-name').textContent = `Lv. ${lvl.id} · ${lvl.name}`;
+      document.getElementById('sb-total-leghe').textContent = '0 leghe';
+
+      document.getElementById('levels-modal').classList.add('hidden');
+      document.getElementById('btn-close-levels').classList.remove('hidden');
+      document.getElementById('map-top-badge').classList.remove('hidden');
+
+      document.getElementById('gameplay-panel').classList.remove('hidden');
+      document.getElementById('footer-gameplay').classList.remove('hidden');
+      document.getElementById('summary-panel').classList.add('hidden');
+      document.getElementById('footer-summary').classList.add('hidden');
+      document.getElementById('solution-card').classList.add('hidden');
+
+      renderStepsBar();
+      loadQuestion(0);
+    }
+
+    function loadQuestion(qIdx) {
+      currentQIdx = qIdx;
+      isLocked = false;
+      draftSelection = null;
+      compassArmed = false;
+      hintUsedThisQ = false;
+      clearMap();
+
+      const lvl = LEVELS[currentLevelIdx];
+      const q = lvl.questions[qIdx];
+
+      document.getElementById('mtb-mode').textContent = 'IN GIOCO';
+      document.getElementById('mtb-count').textContent = `${qIdx + 1}/${lvl.questions.length}`;
+      document.getElementById('q-counter-badge').textContent = `Domanda ${qIdx + 1} di ${lvl.questions.length}`;
+      document.getElementById('q-pin-status').textContent = 'Tocca la mappa';
+      document.getElementById('q-prompt').textContent = q.prompt;
+      document.getElementById('hint-strip').classList.add('hidden');
+
+      const btnCompass = document.getElementById('btn-compass');
+      btnCompass.classList.remove('compass-armed');
+      btnCompass.disabled = compassCharges <= 0;
+      document.getElementById('compass-left').textContent = String(compassCharges);
+
+      document.getElementById('btn-hint').disabled = false;
+
+      document.getElementById('selected-preview').classList.add('hidden');
+      document.getElementById('sidebar-result').classList.add('hidden');
+      document.getElementById('result-card').classList.add('hidden');
+
+      const btnConfirm = document.getElementById('btn-confirm');
+      btnConfirm.classList.remove('hidden');
+      btnConfirm.disabled = true;
+
+      const btnNext = document.getElementById('btn-next');
+      btnNext.classList.add('hidden');
+      btnNext.textContent = (qIdx + 1 < lvl.questions.length) ? 'Prossima Tappa ▶' : 'Apri Registro Finale ▶';
+
+      renderStepsBar();
+      map.flyTo([22, 12], 2.25, { duration: 0.6 });
+    }
+
+    document.getElementById('btn-compass').addEventListener('click', () => {
+      if (isLocked || compassCharges <= 0) return;
+      compassArmed = !compassArmed;
+      document.getElementById('btn-compass').classList.toggle('compass-armed', compassArmed);
+      sfxCompass();
+    });
+
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      if (isLocked || hintUsedThisQ) return;
+      hintUsedThisQ = true;
+      totalLeghe = Math.max(0, totalLeghe - 20);
+      document.getElementById('sb-total-leghe').textContent = `${totalLeghe} leghe`;
+      document.getElementById('q-leghe-val').textContent = String(totalLeghe);
+
+      const q = LEVELS[currentLevelIdx].questions[currentQIdx];
+      const strip = document.getElementById('hint-strip');
+      strip.innerHTML = `<strong style="font-style:normal; color:#8C3128;">Indizio:</strong> ${q.hint}`;
+      strip.classList.remove('hidden');
+      document.getElementById('btn-hint').disabled = true;
+      sfxPin();
+    });
+
+    function placeDraftPin(iso, name, latlng) {
+      sfxPin();
+      if (draftSelection && isoToLayer[draftSelection.iso]) {
+        geoLayer.resetStyle(isoToLayer[draftSelection.iso]);
+      }
+      draftSelection = { iso, name, latlng };
+
+      if (draftPinMarker) draftPinMarker.setLatLng(latlng);
+      else draftPinMarker = L.marker(latlng, { icon: pinIcon('#C88A3B', '#2C2016') }).addTo(map);
+
+      const layer = isoToLayer[iso];
+      if (layer) {
+        layer.setStyle({ fillColor: '#F0D58C', weight: 2.2, color: '#A86432', dashArray: '', fillOpacity: 0.95 });
+        layer.bringToFront();
+      }
+
+      document.getElementById('q-pin-status').textContent = 'Pin pronto';
+      document.getElementById('sp-country').textContent = name;
+      document.getElementById('selected-preview').classList.remove('hidden');
+      document.getElementById('btn-confirm').disabled = false;
+    }
+
+    document.getElementById('btn-confirm').addEventListener('click', () => {
+      if (!draftSelection || isLocked) return;
+      isLocked = true;
+      sfxConfirm();
+
+      document.getElementById('btn-compass').disabled = true;
+      document.getElementById('btn-hint').disabled = true;
+
+      const lvl = LEVELS[currentLevelIdx];
+      const q = lvl.questions[currentQIdx];
+      const { iso, name, latlng } = draftSelection;
+
+      let matchedTierKey = 'FUORI';
+      let baseLeghe = 0;
+      TIERS.forEach(t => {
+        if ((q.tiers[t.key] || []).includes(iso) && baseLeghe < t.leghe) {
+          matchedTierKey = t.key;
+          baseLeghe = t.leghe;
+        }
+      });
+      const info = tierInfo(matchedTierKey);
+
+      let usedCompass = false;
+      if (compassArmed) {
+        usedCompass = true;
+        compassCharges = Math.max(0, compassCharges - 1);
+        document.getElementById('compass-left').textContent = String(compassCharges);
+      }
+      const earned = usedCompass ? baseLeghe * 2 : baseLeghe;
+
+      const layer = isoToLayer[iso];
+      if (layer) {
+        layer.setStyle({
+          fillColor: matchedTierKey === 'FUORI' ? '#CBD6DF' : info.color,
+          weight: 4,
+          color: info.border,
+          dashArray: '',
+          fillOpacity: matchedTierKey === 'FUORI' ? 0.68 : 0.88
+        });
+        layer.bringToFront();
+        try {
+          map.flyToBounds(layer.getBounds(), { padding: [55, 55], maxZoom: 5.5, duration: 0.8 });
+        } catch (e) {}
+      }
+
+      if (draftPinMarker) {
+        draftPinMarker.setIcon(pinIcon(matchedTierKey === 'FUORI' ? '#466078' : info.color, '#2C2016'));
+      }
+
+      if (matchedTierKey === 'FUORI') sfxMiss();
+      else if (matchedTierKey === 'ATLANTEA') sfxAtlantea();
+      else sfxStamp();
+
+      totalLeghe += earned;
+      document.getElementById('sb-total-leghe').textContent = `${totalLeghe} leghe`;
+
+      history.push({
+        qIdx: currentQIdx,
+        prompt: q.prompt,
+        chosenIso: iso,
+        chosenName: name,
+        chosenLatLng: latlng,
+        tier: matchedTierKey,
+        leghe: earned,
+        usedCompass,
+        fact: q.fact
+      });
+      renderStepsBar();
+
+      document.getElementById('rc-meta').textContent = `Tappa ${currentQIdx + 1} di ${lvl.questions.length}`;
+      document.getElementById('rc-country').textContent = name;
+      const rcStamp = document.getElementById('rc-stamp');
+      rcStamp.textContent = info.label;
+      rcStamp.className = 'wax-stamp ' + (matchedTierKey === 'ATLANTEA' ? 'stamp-atlantea' : 'stamp-anim');
+      if (matchedTierKey !== 'ATLANTEA') {
+        rcStamp.style.color = info.text;
+        rcStamp.style.borderColor = info.border;
+        rcStamp.style.backgroundColor = 'rgba(245,239,226,0.92)';
+      } else {
+        rcStamp.style.backgroundColor = '';
+      }
+      document.getElementById('rc-leghe').textContent = earned > 0 ? `+${earned} leghe` : '0 leghe';
+      document.getElementById('rc-bonus').textContent = usedCompass
+        ? (earned > 0 ? 'Bussola d’Oro x2!' : 'Bussola consumata')
+        : '';
+      document.getElementById('rc-fact').textContent = matchedTierKey === 'FUORI'
+        ? 'Rotta non valida per questa tappa. Le soluzioni complete ti aspettano nel Registro Finale!'
+        : q.fact;
+      document.getElementById('result-card').classList.remove('hidden');
+
+      const srStamp = document.getElementById('sr-stamp');
+      srStamp.textContent = info.label;
+      srStamp.className = 'wax-stamp ' + (matchedTierKey === 'ATLANTEA' ? 'stamp-atlantea' : '');
+      if (matchedTierKey !== 'ATLANTEA') {
+        srStamp.style.color = info.text;
+        srStamp.style.borderColor = info.border;
+        srStamp.style.backgroundColor = 'transparent';
+      }
+      document.getElementById('sr-leghe').textContent = earned > 0 ? `+${earned} leghe` : '0 leghe';
+      document.getElementById('sr-country').textContent = `“${name}”`;
+      document.getElementById('sr-fact').textContent = matchedTierKey === 'FUORI'
+        ? 'Riprova con la prossima tappa!'
+        : q.fact;
+
+      document.getElementById('selected-preview').classList.add('hidden');
+      document.getElementById('sidebar-result').classList.remove('hidden');
+      document.getElementById('btn-confirm').classList.add('hidden');
+      document.getElementById('btn-next').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      sfxPin();
+      const lvl = LEVELS[currentLevelIdx];
+      if (currentQIdx + 1 < lvl.questions.length) loadQuestion(currentQIdx + 1);
+      else enterSummaryMode();
+    });
+
+    // =========================================================================
+    // 10. REGISTRO FINALE DELLA SPEDIZIONE
+    // =========================================================================
+    function enterSummaryMode() {
+      inSummaryMode = true;
+      isLocked = true;
+      clearMap();
+
+      const lvl = LEVELS[currentLevelIdx];
+      const atlCount = history.filter(h => h.tier === 'ATLANTEA').length;
+
+      const prevBest = progress.bestScores[lvl.id];
+      if (prevBest === undefined || totalLeghe > prevBest) {
+        progress.bestScores[lvl.id] = totalLeghe;
+      }
+      const prevAtl = progress.bestAtlantea[lvl.id] || 0;
+      if (atlCount > prevAtl) {
+        progress.bestAtlantea[lvl.id] = atlCount;
+      }
+
+      let unlockedNew = false;
+      if (lvl.id < LEVELS.length && progress.unlockedMax < lvl.id + 1) {
+        progress.unlockedMax = lvl.id + 1;
+        unlockedNew = true;
+      }
+      saveProgress();
+      renderHomeMenu();
+
+      document.getElementById('result-card').classList.add('hidden');
+      document.getElementById('gameplay-panel').classList.add('hidden');
+      document.getElementById('footer-gameplay').classList.add('hidden');
+
+      document.getElementById('summary-panel').classList.remove('hidden');
+      document.getElementById('footer-summary').classList.remove('hidden');
+      document.getElementById('mtb-mode').textContent = 'SOLUZIONI';
+      document.getElementById('mtb-count').textContent = '5/5';
+
+      document.getElementById('sum-leghe').textContent = String(totalLeghe);
+      document.getElementById('sum-rank').textContent = getLevelRank(totalLeghe);
+
+      const unlockMsg = document.getElementById('sum-unlock-msg');
+      const btnNextLevel = document.getElementById('btn-next-level');
+      if (currentLevelIdx + 1 < LEVELS.length) {
+        const nextLvl = LEVELS[currentLevelIdx + 1];
+        unlockMsg.textContent = unlockedNew
+          ? `✦ Sbloccato: Lv. ${nextLvl.id} · ${nextLvl.name}!`
+          : `Prossima tappa: Lv. ${nextLvl.id} · ${nextLvl.name}`;
+        btnNextLevel.classList.remove('hidden');
+        btnNextLevel.textContent = `Livello ${nextLvl.id}: ${nextLvl.name} ▶`;
+      } else {
+        unlockMsg.textContent = '✦ Fine raggiunta (Livello 300)! Aspetta il prossimo aggiornamento per nuovi mondi e spedizioni.';
+        btnNextLevel.classList.add('hidden');
+      }
+
+      const list = document.getElementById('sum-questions-list');
+      list.innerHTML = '';
+
+      history.forEach((h, i) => {
+        const info = tierInfo(h.tier);
+        const btn = document.createElement('button');
+        btn.className = 'btn-paper sum-item';
+        btn.innerHTML = `
+          <div class="sum-item-left">
+            <div class="sum-item-title">${i + 1}. ${h.prompt}</div>
+            <div class="sum-item-sub">Pin: <strong>${h.chosenName}</strong></div>
+          </div>
+          <div class="sum-item-right">
+            <span class="font-mono" style="font-size:9px; font-weight:700; padding:1px 5px; border:1px solid ${info.border}; color:${info.text}; border-radius:2px; background:${h.tier==='ATLANTEA'?'#FCE38A':'transparent'};">${info.label}</span>
+            <span class="font-mono" style="font-size:10px; color:#614E3C;">+${h.leghe}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          sfxPin();
+          revealQuestionSolutions(i);
+        });
+        list.appendChild(btn);
+      });
+
+      renderStepsBar();
+      revealQuestionSolutions(0);
+    }
+
+    function revealQuestionSolutions(qIdx) {
+      solActiveQIdx = qIdx;
+      clearMap();
+
+      const q = LEVELS[currentLevelIdx].questions[qIdx];
+      const h = history[qIdx];
+      document.getElementById('mtb-count').textContent = `D${qIdx + 1}`;
+
+      const seen = new Set();
+      solValidList = [];
+      TIERS.forEach(t => {
+        (q.tiers[t.key] || []).forEach(iso => {
+          if (seen.has(iso)) return;
+          seen.add(iso);
+          solValidList.push({
+            iso,
+            name: countryName(iso, iso),
+            tier: t.key,
+            leghe: t.leghe,
+            color: t.color,
+            border: t.border,
+            text: t.text
+          });
+        });
+      });
+
+      solValidList.forEach(item => {
+        const layer = isoToLayer[item.iso];
+        if (layer) {
+          layer.setStyle({ fillColor: item.color, weight: 1.5, color: '#2C2016', dashArray: '', fillOpacity: 0.92 });
+        }
+        if (item.tier === 'ATLANTEA' && isoToCenter[item.iso]) {
+          const m = L.marker(isoToCenter[item.iso], {
+            icon: L.divIcon({ className: '', html: `<div class="map-gold-label">${item.name}</div>`, iconSize: null })
+          }).addTo(map);
+          m.on('click', () => {
+            const idx = solValidList.findIndex(x => x.iso === item.iso);
+            if (idx >= 0) openSolutionCard(idx);
+          });
+          mapGoldLabels.push(m);
+        }
+      });
+
+      if (h && h.chosenLatLng) {
+        draftPinMarker = L.marker(h.chosenLatLng, {
+          icon: pinIcon(h.tier === 'FUORI' ? '#466078' : tierInfo(h.tier).color, '#8C3128')
+        }).addTo(map);
+        if (h.tier === 'FUORI' && isoToLayer[h.chosenIso]) {
+          isoToLayer[h.chosenIso].setStyle({ color: '#8C3128', weight: 3.2, dashArray: '' });
+        }
+      }
+
+      const bd = document.getElementById('sum-breakdown');
+      bd.innerHTML = `<div style="font-size:12px; font-weight:700; border-bottom:1px solid rgba(44,32,22,0.2); padding-bottom:4px;">Soluzioni Domanda ${qIdx + 1}:</div>`;
+
+      TIERS.forEach(t => {
+        const items = solValidList.filter(i => i.tier === t.key);
+        if (!items.length) return;
+        const sec = document.createElement('div');
+        sec.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; font-weight:700; margin-bottom:2px;">
+            <span style="display:flex; align-items:center; gap:5px;">
+              <span style="width:9px; height:9px; border:1px solid #2C2016; background:${t.color}; display:inline-block;"></span>
+              <span>${t.label}</span>
+            </span>
+            <span style="color:#614E3C;">+${t.leghe}</span>
+          </div>
+        `;
+        const row = document.createElement('div');
+        row.style.cssText = 'font-size:12px; line-height:1.5; display:flex; flex-wrap:wrap; gap:0 4px;';
+        items.forEach((item, idx) => {
+          const gIdx = solValidList.findIndex(x => x.iso === item.iso);
+          const sp = document.createElement('span');
+          sp.className = 'country-chip';
+          sp.dataset.iso = item.iso;
+          sp.textContent = item.name;
+          sp.addEventListener('click', () => { sfxPin(); openSolutionCard(gIdx); });
+          row.appendChild(sp);
+          if (idx < items.length - 1) {
+            const dot = document.createElement('span');
+            dot.textContent = '·';
+            row.appendChild(dot);
+          }
+        });
+        sec.appendChild(row);
+        bd.appendChild(sec);
+      });
+      bd.classList.remove('hidden');
+
+      openSolutionCard(0);
+    }
+
+    function openSolutionCard(idx) {
+      if (!solValidList.length) return;
+      solCardIdx = (idx + solValidList.length) % solValidList.length;
+      const item = solValidList[solCardIdx];
+      const q = LEVELS[currentLevelIdx].questions[solActiveQIdx];
+
+      const badge = document.getElementById('sc-badge');
+      badge.textContent = item.tier;
+      badge.style.backgroundColor = item.color;
+      badge.style.color = item.tier === 'ATLANTEA' ? '#2C2016' : '#F5EFE2';
+      badge.style.borderColor = '#2C2016';
+
+      document.getElementById('sc-country').textContent = item.name;
+      document.getElementById('sc-leghe').textContent = `+${item.leghe}`;
+      document.getElementById('sc-desc').textContent = q.fact;
+      document.getElementById('sc-counter').textContent = `${solCardIdx + 1} di ${solValidList.length}`;
+
+      const bar = document.getElementById('sc-dist-bar');
+      bar.innerHTML = '';
+      solValidList.forEach((v, i) => {
+        const d = document.createElement('div');
+        d.style.flex = '1';
+        d.style.backgroundColor = v.color;
+        d.style.opacity = i === solCardIdx ? '1' : '0.35';
+        bar.appendChild(d);
+      });
+
+      document.querySelectorAll('.country-chip').forEach(el => {
+        el.classList.toggle('active', el.dataset.iso === item.iso);
+      });
+
+      document.getElementById('solution-card').classList.remove('hidden');
+      const c = isoToCenter[item.iso];
+      if (c) map.flyTo(c, Math.max(map.getZoom(), 3.75), { duration: 0.6 });
+    }
+
+    // =========================================================================
+    // 11. EVENTI MENU, MODALI E RESET CON DOPPIA CONFERMA
+    // =========================================================================
+    document.getElementById('btn-toggle-levels').addEventListener('click', () => {
+      sfxPin();
+      document.getElementById('home-levels-drawer').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-play-now').addEventListener('click', () => {
+      sfxPin();
+      startLevel(getNextPlayableLevelIdx());
+    });
+
+    document.getElementById('sc-close').addEventListener('click', () => {
+      document.getElementById('solution-card').classList.add('hidden');
+    });
+    document.getElementById('sc-prev').addEventListener('click', () => { sfxPin(); openSolutionCard(solCardIdx - 1); });
+    document.getElementById('sc-next').addEventListener('click', () => { sfxPin(); openSolutionCard(solCardIdx + 1); });
+
+    document.getElementById('btn-levels').addEventListener('click', () => {
+      sfxPin();
+      renderHomeMenu();
+      document.getElementById('levels-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-levels').addEventListener('click', () => {
+      document.getElementById('levels-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-sum-levels').addEventListener('click', () => {
+      sfxPin();
+      renderHomeMenu();
+      document.getElementById('levels-modal').classList.remove('hidden');
+    });
+    document.getElementById('btn-sum-replay').addEventListener('click', () => {
+      sfxPin();
+      startLevel(currentLevelIdx);
+    });
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+      sfxPin();
+      if (currentLevelIdx + 1 < LEVELS.length) startLevel(currentLevelIdx + 1);
+    });
+
+    // Doppia conferma inline per azzerare i progressi
+    const btnReset = document.getElementById('btn-reset-progress');
+    let resetTimer = null;
+    btnReset.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        btnReset.textContent = 'Sicuro? Clicca di nuovo';
+        resetTimer = setTimeout(() => {
+          resetArmed = false;
+          btnReset.textContent = 'Azzera progressi';
+        }, 4000);
+        return;
+      }
+      clearTimeout(resetTimer);
+      resetArmed = false;
+      btnReset.textContent = 'Azzera progressi';
+      progress = { unlockedMax: 1, bestScores: {}, bestAtlantea: {} };
+      saveProgress();
+      renderHomeMenu();
+      sfxMiss();
+    });
+
+    // Modale Privacy & Licenze
+    const openPrivacy = () => document.getElementById('privacy-modal').classList.remove('hidden');
+    const closePrivacy = () => document.getElementById('privacy-modal').classList.add('hidden');
+    document.getElementById('btn-privacy').addEventListener('click', openPrivacy);
+    document.getElementById('btn-menu-privacy').addEventListener('click', openPrivacy);
+    document.getElementById('btn-close-privacy').addEventListener('click', closePrivacy);
+    document.getElementById('btn-ok-privacy').addEventListener('click', closePrivacy);
+
+    window.addEventListener('load', initMap);
+  </script>
+</body>
+</html>
