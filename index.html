@@ -233,6 +233,11 @@
     }
     .hdr-btn:hover { background-color: var(--paper-dark); }
     .hdr-btn-left, .hdr-btn-right { border: none; }
+    .hdr-btn-hub {
+      color: var(--crimson);
+      font-weight: 700;
+      text-decoration: none;
+    }
     .hdr-center { flex: 1; padding: 4px 6px; text-align: center; min-width: 0; }
     .hdr-level {
       font-size: 11px;
@@ -769,7 +774,10 @@
       <!-- Destra: Sidebar -->
       <aside class="sidebar panel-bg">
         <div class="sidebar-header">
-          <button id="btn-levels" class="hdr-btn hdr-btn-left">☰ Livelli</button>
+          <div style="display:flex; align-items:center; gap:2px;">
+            <a href="#" id="btn-back-hub" class="hdr-btn hdr-btn-hub" title="Torna all'Hub">×</a>
+            <button id="btn-levels" class="hdr-btn hdr-btn-left">☰ Livelli</button>
+          </div>
           <div class="hdr-center">
             <div id="sb-level-name" class="hdr-level">Lv. 1 · Porto d'Avorio</div>
             <div class="hdr-brand-row">
@@ -1583,6 +1591,36 @@
     // =========================================================================
     // 4. SALVATAGGIO LOCALE (100% client-side, localStorage)
     // =========================================================================
+    const HUB_URL = 'https://mastersabba.github.io/MasterSabba/';
+    const urlParams = new URLSearchParams(window.location.search);
+    const hubUserId = urlParams.get('userId') || localStorage.getItem('masterhub_logged_user') || 'guest';
+    const hubPlayer = urlParams.get('player') || localStorage.getItem('nickname') || localStorage.getItem('username') || 'Guest';
+
+    function returnToHub() {
+      if (window.opener && !window.opener.closed) {
+        window.close();
+        return;
+      }
+      if (document.referrer && document.referrer.includes('mastersabba')) {
+        window.location.href = document.referrer;
+        return;
+      }
+      window.location.href = HUB_URL;
+    }
+
+    function notifyHubWin(pointsGained) {
+      const safePts = Math.max(0, Number(pointsGained) || 0);
+      if (safePts <= 0) return;
+      try {
+        localStorage.setItem('points_Atlantea', String((Number(localStorage.getItem('points_Atlantea')) || 0) + safePts));
+        localStorage.setItem('wins_Atlantea', String((Number(localStorage.getItem('wins_Atlantea')) || 0) + 1));
+      } catch (e) {}
+      const target = window.opener || (window.parent !== window ? window.parent : null);
+      if (target) {
+        target.postMessage({ gameKey: 'atlantea', points: safePts, score: safePts, userId: hubUserId, player: hubPlayer }, '*');
+      }
+    }
+
     const STORAGE_KEY = 'atlantea_progress_v2';
     let progress = { unlockedMax: 1, bestScores: {}, bestAtlantea: {} };
 
@@ -2131,6 +2169,7 @@
         unlockedNew = true;
       }
       saveProgress();
+      notifyHubWin(totalLeghe);
       renderHomeMenu();
 
       document.getElementById('result-card').classList.add('hidden');
@@ -2385,6 +2424,12 @@
     document.getElementById('btn-menu-privacy').addEventListener('click', openPrivacy);
     document.getElementById('btn-close-privacy').addEventListener('click', closePrivacy);
     document.getElementById('btn-ok-privacy').addEventListener('click', closePrivacy);
+
+    document.getElementById('btn-back-hub').addEventListener('click', (e) => {
+      e.preventDefault();
+      sfxPin();
+      returnToHub();
+    });
 
     window.addEventListener('load', initMap);
   </script>
