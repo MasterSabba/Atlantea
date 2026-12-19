@@ -524,12 +524,27 @@
       align-items: center;
       gap: 4px;
     }
-    .modal-back {
-      left: 14px;
-      right: auto;
-      text-decoration: none;
+    /* X dentro il riquadro in alto a sinistra, senza cerchio né sfondo */
+    .close-x {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 4px 8px;
+      font-family: sans-serif;
+      font-size: 28px;
+      line-height: 1;
       color: var(--crimson);
-      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .close-x:hover {
+      opacity: 0.65;
+      transform: scale(1.08);
     }
     .home-header { text-align: center; width: 100%; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
     .home-kicker { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--copper); margin-bottom: 8px; }
@@ -821,21 +836,23 @@
   <!-- ================================================================== -->
   <div id="levels-modal" class="modal-backdrop">
     <div class="home-overlay">
-      <a href="#" id="btn-back-hub" class="btn-paper modal-close modal-back" title="Torna alla pagina principale">← Indietro</a>
+      <!-- X dentro il riquadro in alto a sinistra, senza cerchio -->
+      <a href="#" id="btn-back-hub" class="close-x" title="Torna alla pagina principale" aria-label="Chiudi e torna indietro">×</a>
       <button id="btn-close-levels" class="btn-paper modal-close hidden" title="Torna alla partita">Chiudi</button>
 
       <header class="home-header">
         <div class="home-kicker">Atlante Geografico Interattivo</div>
         <h1 class="home-title">ATLANTEA</h1>
-        <p class="home-subtitle">Tre mondi, trecento spedizioni tra confini, fiumi, paralleli, mari e arcipelaghi. Scegli un livello e posiziona il tuo segnalino sulla mappa.</p>
+        <p class="home-subtitle">Tre mondi, trecento spedizioni tra confini, fiumi, animali, sapori, musica, paralleli e arcipelaghi. Scegli un livello e posiziona il tuo segnalino sulla mappa.</p>
       </header>
 
       <div class="home-cta-row">
         <button id="btn-play-now" class="btn-copper home-cta-btn">Gioca Livello 1</button>
-        <button id="btn-toggle-levels" class="btn-paper home-cta-btn home-cta-sec">Nascondi Livelli</button>
+        <button id="btn-toggle-levels" class="btn-paper home-cta-btn home-cta-sec" aria-expanded="false">≡ Tutti i Livelli</button>
       </div>
 
-      <div id="home-levels-drawer" class="home-levels-drawer">
+      <!-- Pannello livelli: parte CHIUSO all'avvio -->
+      <div id="home-levels-drawer" class="home-levels-drawer hidden">
         <div id="world-tabs" class="world-tabs"></div>
         <div class="world-progress">
           <span id="wp-label">Mondo I</span>
@@ -1377,7 +1394,6 @@
           const k = keys[Math.min(keys.length - 1, Math.floor((idx / clean.length) * keys.length))];
           t[k].push(iso);
         });
-        // Non duplica Paesi se l'elenco ha meno di 5 voci
         return t;
       }
 
@@ -1432,12 +1448,32 @@
         }
       });
 
-      // 4) Domande tematiche verificate
+      // 4) Domande tematiche verificate + curiosità "fuori dagli schemi" (animali, cibo, musica, sport)
       const THEMES = [
+        // --- Fauna & Animali ---
+        { p: "uno Stato dove vivono in natura i canguri", h: "Guarda nell'emisfero australe, tra l'Oceano Indiano e il Pacifico.", f: "I canguri vivono allo stato selvatico in Australia e, per alcune specie arboricole, anche in Nuova Guinea.", isos: ['PNG','AUS'] },
+        { p: "uno Stato dove vivono in natura i panda giganti", h: "Grandi montagne boscose dell'Asia orientale.", f: "Il panda gigante vive allo stato selvatico solo nelle foreste di bambù della Cina centrale.", isos: ['CHN'] },
+        { p: "uno Stato dove vivono in natura i lemuri", h: "Una grande isola al largo della costa sud-orientale dell'Africa.", f: "I lemuri sono endemici del Madagascar e non esistono in natura altrove.", isos: ['MDG'] },
+        { p: "uno Stato dove vivono in natura le tigri selvatiche", h: "Foreste e mangrovie dell'Asia meridionale, orientale e sud-orientale.", f: "L'India ospita oltre il 70% delle tigri selvatiche rimaste al mondo.", isos: ['BTN','MMR','LAO','VNM','MYS','IDN','NPL','BGD','RUS','IND','THA','CHN'] },
+        { p: "uno Stato dove vivono in natura i pinguini", h: "Non solo in Antartide: si spingono lungo le coste meridionali e perfino fino all'Equatore.", f: "Oltre ai continenti australi, una specie di pinguino vive anche sulle isole Galápagos in Ecuador.", isos: ['ECU','NAM','ZAF','PER','ARG','CHL','AUS','NZL'] },
+        { p: "uno Stato dove vivono in natura i lama o gli alpaca", h: "Lungo la cordigliera delle Ande in Sud America.", f: "Lama e alpaca sono domesticati da millenni sugli altopiani andini.", isos: ['ECU','ARG','CHL','BOL','PER'] },
+        // --- Cibo & Gastronomia ---
+        { p: "uno Stato celebre per essere la patria del sushi o del ramen", h: "Un grande arcipelago dell'Asia orientale.", f: "Il sushi moderno (nigiri) nacque a Tokyo nell'Ottocento come cibo da strada veloce.", isos: ['JPN'] },
+        { p: "uno Stato famoso come patria del ceviche", h: "Costa pacifica del Sud America.", f: "Il ceviche di pesce marinato nel lime è uno dei piatti simbolo del Perù.", isos: ['ECU','PER'] },
+        { p: "uno Stato dove nasce tradizionalmente il gulasch", h: "Pianura danubiana dell'Europa centrale.", f: "Il gulasch è una zuppa ricca di carne e paprika originaria dell'Ungheria.", isos: ['HUN'] },
+        { p: "uno Stato celebre per la pizza, la pasta o il risotto", h: "Una penisola al centro del Mediterraneo.", f: "La cucina italiana conta centinaia di formati di pasta regionali.", isos: ['ITA'] },
+        { p: "uno Stato famoso per tacos, guacamole e tortillas", h: "Tra Nord e Centro America.", f: "Molti ingredienti globali come il peperoncino, il mais e il cacao hanno radici mesoamericane.", isos: ['MEX'] },
+        { p: "uno Stato celebre per il kimchi", h: "Penisola dell'Asia orientale.", f: "Il kimchi di cavolo fermentato accompagna quasi ogni pasto tradizionale coreano.", isos: ['PRK','KOR'] },
+        { p: "uno Stato produttore storico di caffè", h: "Si trovano quasi tutti nella 'fascia del caffè' tra i due tropici.", f: "Brasile, Vietnam ed Etiopia guidano la produzione mondiale di caffè.", isos: ['BDI','RWA','YEM','LAO','PNG','HND','NIC','SLV','CRI','GTM','PER','ECU','KEN','UGA','TZA','IND','IDN','MEX','COL','ETH','VNM','BRA'] },
+        { p: "uno Stato famoso per la produzione di cacao", h: "Concentrati in Africa occidentale e Sud America tropicale.", f: "Costa d'Avorio e Ghana producono insieme oltre metà del cacao mondiale.", isos: ['GNQ','SLE','LBR','TGO','BEN','PNG','PER','ECU','VEN','CMR','NGA','IDN','BRA','GHA','CIV'] },
+        // --- Musica, Cultura, Sport & Invenzioni ---
+        { p: "uno Stato patria storica del tango", h: "Tra le grandi sponde del Río de la Plata in Sud America.", f: "Il tango nacque a fine Ottocento tra Buenos Aires e Montevideo.", isos: ['URY','ARG'] },
+        { p: "uno Stato dove è nato il reggae", h: "Un'isola dei Caraibi.", f: "Il reggae nacque in Giamaica negli anni Sessanta ed è patrimonio culturale UNESCO.", isos: ['JAM'] },
+        { p: "uno Stato in cui è stata inventata la sauna", h: "Europa settentrionale, tra migliaia di laghi e foreste.", f: "In Finlandia ci sono quasi tante saune quanti nuclei familiari.", isos: ['FIN'] },
+        { p: "uno Stato dove è nato il rugby moderno", h: "Un'isola dell'Europa nord-occidentale.", f: "La leggenda lega la nascita del rugby alla scuola omonima in Inghilterra nel 1823.", isos: ['GBR'] },
+        // --- Geografia, Natura & Culture ---
         { p: "un Stato europeo dell'area Schengen", h: "Include quasi tutta l'UE più Svizzera, Norvegia e Islanda.", f: "Lo spazio Schengen permette di viaggiare senza controlli alle frontiere interne.", isos: ['MLT','ISL','LUX','EST','LVA','LTU','SVN','SVK','HRV','HUN','CZE','DNK','FIN','NOR','SWE','AUT','BEL','NLD','PRT','GRC','POL','ESP','ITA','FRA','DEU','CHE'] },
         { p: "un Stato membro della NATO", h: "Alleanza atlantica tra Nord America ed Europa.", f: "Fondata nel 1949, conta oggi oltre 30 Paesi membri.", isos: ['MNE','ALB','MKD','EST','LVA','LTU','SVN','SVK','HRV','CZE','HUN','BGR','ROU','ISL','NOR','DNK','FIN','SWE','BEL','NLD','LUX','PRT','GRC','POL','ESP','ITA','FRA','DEU','GBR','TUR','CAN','USA'] },
-        { p: "un Stato produttore storico di caffè", h: "Si trovano quasi tutti nella 'fascia del caffè' tra i due tropici.", f: "Brasile, Vietnam ed Etiopia guidano la produzione mondiale di caffè.", isos: ['BDI','RWA','YEM','LAO','PNG','HND','NIC','SLV','CRI','GTM','PER','ECU','KEN','UGA','TZA','IND','IDN','MEX','COL','ETH','VNM','BRA'] },
-        { p: "un Stato famoso per la produzione di cacao", h: "Concentrati in Africa occidentale e Sud America tropicale.", f: "Costa d'Avorio e Ghana producono insieme oltre metà del cacao mondiale.", isos: ['GNQ','SLE','LBR','TGO','BEN','PNG','PER','ECU','VEN','CMR','NGA','IDN','BRA','GHA','CIV'] },
         { p: "un Stato attraversato dalla catena delle Ande", h: "La catena montuosa continentale più lunga della Terra, in Sud America.", f: "Le Ande si estendono per oltre 7.000 km lungo la costa pacifica.", isos: ['VEN','BOL','ECU','COL','PER','CHL','ARG'] },
         { p: "un Stato attraversato dalle Montagne Rocciose", h: "Spina dorsale occidentale del Nord America.", f: "Si estendono dal Canada settentrionale al Nuovo Messico.", isos: ['CAN','USA'] },
         { p: "un Stato che ospita una parte del deserto del Sahara", h: "Il più grande deserto caldo del pianeta, nel Nord Africa.", f: "Il Sahara copre circa 9 milioni di km², quasi quanto gli Stati Uniti.", isos: ['MRT','NER','TCD','MLI','SDN','TUN','LBY','MAR','DZA','EGY'] },
@@ -2363,7 +2399,8 @@
       sfxPin();
       const drawer = document.getElementById('home-levels-drawer');
       const hidden = drawer.classList.toggle('hidden');
-      btnToggleLevels.textContent = hidden ? 'Mostra Livelli' : 'Nascondi Livelli';
+      btnToggleLevels.textContent = hidden ? '≡ Tutti i Livelli' : 'Nascondi Livelli';
+      btnToggleLevels.setAttribute('aria-expanded', String(!hidden));
     });
 
     document.getElementById('btn-play-now').addEventListener('click', () => {
@@ -2377,19 +2414,21 @@
     document.getElementById('sc-prev').addEventListener('click', () => { sfxPin(); openSolutionCard(solCardIdx - 1); });
     document.getElementById('sc-next').addEventListener('click', () => { sfxPin(); openSolutionCard(solCardIdx + 1); });
 
-    document.getElementById('btn-levels').addEventListener('click', () => {
+    function openLevelsModal() {
       sfxPin();
+      // Mantiene il pannello livelli chiuso all'apertura della schermata iniziale
+      document.getElementById('home-levels-drawer').classList.add('hidden');
+      btnToggleLevels.textContent = '≡ Tutti i Livelli';
+      btnToggleLevels.setAttribute('aria-expanded', 'false');
       renderHomeMenu();
       document.getElementById('levels-modal').classList.remove('hidden');
-    });
+    }
+
+    document.getElementById('btn-levels').addEventListener('click', openLevelsModal);
     document.getElementById('btn-close-levels').addEventListener('click', () => {
       document.getElementById('levels-modal').classList.add('hidden');
     });
-    document.getElementById('btn-sum-levels').addEventListener('click', () => {
-      sfxPin();
-      renderHomeMenu();
-      document.getElementById('levels-modal').classList.remove('hidden');
-    });
+    document.getElementById('btn-sum-levels').addEventListener('click', openLevelsModal);
     document.getElementById('btn-sum-replay').addEventListener('click', () => {
       sfxPin();
       startLevel(currentLevelIdx);
