@@ -924,7 +924,6 @@
       };
     }
 
-    // Include i microstati presenti nel GeoJSON datasets/geo-countries
     const IT_NAMES = {
       AFG:'Afghanistan', AGO:'Angola', ALB:'Albania', AND:'Andorra', ARE:'Emirati Arabi',
       ARG:'Argentina', ARM:'Armenia', AUS:'Australia', AUT:'Austria', AZE:'Azerbaigian',
@@ -967,556 +966,331 @@
       return IT_NAMES[iso] || fallback || iso;
     }
 
-    function cleanNameForLetter(name) {
-      return name
-        .replace(/^Rep\.\s*(Dem\.\s*)?(del\s*)?/i, '')
-        .replace(/^Isole\s+/i, '')
-        .trim();
-    }
-
     const LEVELS = [
       {
         id: 1, world: 1, name: "Porto d'Avorio", subtitle: "Confini celebri e l'Equatore",
         questions: [
-          {
-            prompt: "Segna sulla mappa uno Stato che confina via terra con la Francia",
-            hint: "Non guardare solo in Europa: la Francia ha un vasto territorio in Sud America e piccoli vicini tra Pirenei e Costa Azzurra!",
-            fact: "Grazie alla Guyana Francese, il confine più lungo della Francia è con il Brasile. In Europa confina anche con Andorra e il Principato di Monaco.",
-            tiers: { ATLANTEA: ['SUR', 'AND', 'MCO'], MAESTRO: ['LUX', 'BRA'], ESPERTO: ['CHE'], CADETTO: ['BEL'], NOVIZIO: ['ITA', 'ESP', 'DEU'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato attraversato dall’Equatore",
-            hint: "Passa per il Sud America settentrionale, l'Africa centrale e l'Indonesia.",
-            fact: "L’Equatore attraversa esattamente 13 Stati nel mondo.",
-            tiers: { ATLANTEA: ['GAB', 'COG', 'SOM'], MAESTRO: ['UGA', 'ECU'], ESPERTO: ['COD', 'KEN'], CADETTO: ['COL'], NOVIZIO: ['BRA', 'IDN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato dell’UE senza sbocco sul mare",
-            hint: "Si trovano tutti nell'Europa centrale o orientale.",
-            fact: "Solo cinque Paesi membri dell'UE non toccano alcun mare.",
-            tiers: { ATLANTEA: ['LUX'], MAESTRO: ['SVK'], ESPERTO: ['CZE'], CADETTO: ['HUN'], NOVIZIO: ['AUT'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato che confina via terra con la Cina",
-            hint: "La Cina tocca 14 nazioni, incluse piccole terre himalayane.",
-            fact: "Insieme alla Russia, la Cina detiene il record di confini terrestri (14).",
-            tiers: { ATLANTEA: ['BTN', 'TJK', 'AFG'], MAESTRO: ['KGZ', 'LAO'], ESPERTO: ['NPL', 'MMR', 'PRK'], CADETTO: ['KAZ', 'VNM', 'PAK'], NOVIZIO: ['RUS', 'IND', 'MNG'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato bagnato dal Mar Mediterraneo",
-            hint: "Considera anche la sponda balcanica orientale, il Medio Oriente e i piccoli Stati costieri o insulari.",
-            fact: "Ventuno Paesi si affacciano sulle coste del Mediterraneo.",
-            tiers: { ATLANTEA: ['SVN', 'BIH', 'MNE', 'MCO', 'MLT'], MAESTRO: ['ALB', 'LBN', 'CYP'], ESPERTO: ['HRV', 'LBY', 'TUN', 'DZA', 'SYR'], CADETTO: ['MAR', 'ISR', 'GRC', 'TUR', 'EGY'], NOVIZIO: ['ITA', 'FRA', 'ESP'] }
-          }
+          { prompt: "Segna sulla mappa uno Stato che confina via terra con la Francia", hint: "Non guardare solo in Europa: la Francia ha un vasto territorio in Sud America e piccoli vicini tra Pirenei e Costa Azzurra!", fact: "Grazie alla Guyana Francese, il confine più lungo della Francia è con il Brasile. In Europa confina anche con Andorra e il Principato di Monaco.", tiers: { ATLANTEA: ['SUR','AND','MCO'], MAESTRO: ['LUX','BRA'], ESPERTO: ['CHE'], CADETTO: ['BEL'], NOVIZIO: ['ITA','ESP','DEU'] } },
+          { prompt: "Segna sulla mappa uno Stato attraversato dall’Equatore", hint: "Passa per il Sud America settentrionale, l'Africa centrale e l'Indonesia.", fact: "L’Equatore attraversa esattamente 13 Stati nel mondo.", tiers: { ATLANTEA: ['GAB','COG','SOM'], MAESTRO: ['UGA','ECU'], ESPERTO: ['COD','KEN'], CADETTO: ['COL'], NOVIZIO: ['BRA','IDN'] } },
+          { prompt: "Segna sulla mappa uno Stato dell’UE senza sbocco sul mare", hint: "Si trovano tutti nell'Europa centrale o orientale.", fact: "Solo cinque Paesi membri dell'UE non toccano alcun mare.", tiers: { ATLANTEA: ['LUX'], MAESTRO: ['SVK'], ESPERTO: ['CZE'], CADETTO: ['HUN'], NOVIZIO: ['AUT'] } },
+          { prompt: "Segna sulla mappa uno Stato che confina via terra con la Cina", hint: "La Cina tocca 14 nazioni, incluse piccole terre himalayane.", fact: "Insieme alla Russia, la Cina detiene il record di confini terrestri (14).", tiers: { ATLANTEA: ['BTN','TJK','AFG'], MAESTRO: ['KGZ','LAO'], ESPERTO: ['NPL','MMR','PRK'], CADETTO: ['KAZ','VNM','PAK'], NOVIZIO: ['RUS','IND','MNG'] } },
+          { prompt: "Segna sulla mappa uno Stato bagnato dal Mar Mediterraneo", hint: "Considera anche la sponda balcanica orientale, il Medio Oriente e i piccoli Stati costieri o insulari.", fact: "Ventuno Paesi si affacciano sulle coste del Mediterraneo.", tiers: { ATLANTEA: ['SVN','BIH','MNE','MCO','MLT'], MAESTRO: ['ALB','LBN','CYP'], ESPERTO: ['HRV','LBY','TUN','DZA','SYR'], CADETTO: ['MAR','ISR','GRC','TUR','EGY'], NOVIZIO: ['ITA','FRA','ESP'] } }
         ]
       },
       {
         id: 2, world: 1, name: "Baia dei Fiumi", subtitle: "Danubio, Nilo, Mekong e grandi catene",
         questions: [
-          {
-            prompt: "Segna sulla mappa uno Stato attraversato dal fiume Danubio",
-            hint: "Nasce in Germania e sfocia nel Mar Nero toccando 10 Stati.",
-            fact: "Il Danubio bagna più capitali europee di qualsiasi altro fiume.",
-            tiers: { ATLANTEA: ['MDA', 'BGR'], MAESTRO: ['SRB', 'HRV', 'SVK'], ESPERTO: ['ROU', 'UKR'], CADETTO: ['HUN'], NOVIZIO: ['DEU', 'AUT'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato del bacino del fiume Nilo",
-            hint: "Risali il fiume ben oltre l'Egitto, fino ai Grandi Laghi.",
-            fact: "Il Nilo scorre verso nord per oltre 6.600 km attraverso 11 Paesi.",
-            tiers: { ATLANTEA: ['BDI', 'RWA', 'ERI'], MAESTRO: ['TZA', 'SSD', 'COD'], ESPERTO: ['UGA', 'KEN'], CADETTO: ['ETH', 'SDN'], NOVIZIO: ['EGY'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato attraversato dal fiume Mekong",
-            hint: "Scorre attraverso il cuore del Sud-est asiatico.",
-            fact: "Il Mekong sostiene l'agricoltura di decine di milioni di persone.",
-            tiers: { ATLANTEA: ['LAO'], MAESTRO: ['MMR'], ESPERTO: ['KHM'], CADETTO: ['THA', 'VNM'], NOVIZIO: ['CHN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato che ospita parte dell’Himalaya",
-            hint: "Tra India settentrionale, altopiano tibetano e valli di alta quota.",
-            fact: "Le vette himalayane toccano cinque nazioni asiatiche.",
-            tiers: { ATLANTEA: ['BTN'], MAESTRO: ['PAK'], ESPERTO: ['NPL'], CADETTO: ['IND'], NOVIZIO: ['CHN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato che confina via terra con il Brasile",
-            hint: "Solo Cile ed Ecuador non confinano con il Brasile in Sud America. Ricorda anche il territorio d'oltremare francese!",
-            fact: "Il Brasile confina con quasi tutto il continente sudamericano, inclusa la Francia tramite la Guyana Francese.",
-            tiers: { ATLANTEA: ['SUR', 'GUY', 'FRA'], MAESTRO: ['PRY', 'URY'], ESPERTO: ['BOL', 'VEN'], CADETTO: ['PER', 'COL'], NOVIZIO: ['ARG'] }
-          }
+          { prompt: "Segna sulla mappa uno Stato attraversato dal fiume Danubio", hint: "Nasce in Germania e sfocia nel Mar Nero toccando 10 Stati.", fact: "Il Danubio bagna più capitali europee di qualsiasi altro fiume.", tiers: { ATLANTEA: ['MDA','BGR'], MAESTRO: ['SRB','HRV','SVK'], ESPERTO: ['ROU','UKR'], CADETTO: ['HUN'], NOVIZIO: ['DEU','AUT'] } },
+          { prompt: "Segna sulla mappa uno Stato del bacino del fiume Nilo", hint: "Risali il fiume ben oltre l'Egitto, fino ai Grandi Laghi.", fact: "Il Nilo scorre verso nord per oltre 6.600 km attraverso 11 Paesi.", tiers: { ATLANTEA: ['BDI','RWA','ERI'], MAESTRO: ['TZA','SSD','COD'], ESPERTO: ['UGA','KEN'], CADETTO: ['ETH','SDN'], NOVIZIO: ['EGY'] } },
+          { prompt: "Segna sulla mappa uno Stato attraversato dal fiume Mekong", hint: "Scorre attraverso il cuore del Sud-est asiatico.", fact: "Il Mekong sostiene l'agricoltura di decine di milioni di persone.", tiers: { ATLANTEA: ['LAO'], MAESTRO: ['MMR'], ESPERTO: ['KHM'], CADETTO: ['THA','VNM'], NOVIZIO: ['CHN'] } },
+          { prompt: "Segna sulla mappa uno Stato che ospita parte dell’Himalaya", hint: "Tra India settentrionale, altopiano tibetano e valli di alta quota.", fact: "Le vette himalayane toccano cinque nazioni asiatiche.", tiers: { ATLANTEA: ['BTN'], MAESTRO: ['PAK'], ESPERTO: ['NPL'], CADETTO: ['IND'], NOVIZIO: ['CHN'] } },
+          { prompt: "Segna sulla mappa uno Stato che confina via terra con il Brasile", hint: "Solo Cile ed Ecuador non confinano con il Brasile in Sud America. Ricorda anche il territorio d'oltremare francese!", fact: "Il Brasile confina con quasi tutto il continente sudamericano, inclusa la Francia tramite la Guyana Francese.", tiers: { ATLANTEA: ['SUR','GUY','FRA'], MAESTRO: ['PRY','URY'], ESPERTO: ['BOL','VEN'], CADETTO: ['PER','COL'], NOVIZIO: ['ARG'] } }
         ]
       },
       {
         id: 3, world: 1, name: "Stretto dei Tropici", subtitle: "Paralleli, meridiani e fusi orari",
         questions: [
-          {
-            prompt: "Segna sulla mappa uno Stato attraversato dal Tropico del Cancro",
-            hint: "Taglia il Sahara, la penisola arabica, l'India e il Messico.",
-            fact: "Segna il punto più a nord in cui il Sole arriva allo zenit.",
-            tiers: { ATLANTEA: ['OMN', 'MRT'], MAESTRO: ['NER', 'TCD', 'ARE', 'TWN'], ESPERTO: ['MLI', 'LBY', 'BGD', 'MMR'], CADETTO: ['DZA', 'SAU', 'IND'], NOVIZIO: ['MEX', 'EGY', 'CHN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato attraversato dal meridiano di Greenwich (0°)",
-            hint: "Scende da Londra attraverso Francia, Spagna e Africa occidentale.",
-            fact: "Il meridiano 0° è il riferimento mondiale per la longitudine.",
-            tiers: { ATLANTEA: ['TGO', 'BFA'], MAESTRO: ['MLI', 'GHA'], ESPERTO: ['DZA'], CADETTO: ['ESP', 'FRA'], NOVIZIO: ['GBR'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato attraversato dal Circolo Polare Artico",
-            hint: "Otto nazioni toccano il regno del sole di mezzanotte.",
-            fact: "Nel solstizio d'estate il sole non tramonta mai sopra questo parallelo.",
-            tiers: { ATLANTEA: ['GRL'], MAESTRO: ['ISL'], ESPERTO: ['FIN', 'NOR'], CADETTO: ['SWE', 'CAN'], NOVIZIO: ['RUS', 'USA'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato che usa più di un fuso orario",
-            hint: "Contano anche i territori e le isole d'oltremare!",
-            fact: "La Francia detiene il record assoluto di fusi orari al mondo.",
-            tiers: { ATLANTEA: ['COD', 'PRT'], MAESTRO: ['KAZ', 'MNG', 'ESP'], ESPERTO: ['CHL', 'MEX', 'IDN'], CADETTO: ['AUS', 'BRA', 'FRA', 'GBR'], NOVIZIO: ['RUS', 'USA', 'CAN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato interamente nell’emisfero australe",
-            hint: "Tutto il territorio nazionale deve stare a sud dell'Equatore.",
-            fact: "L'emisfero australe ospita molta meno terraferma di quello boreale.",
-            tiers: { ATLANTEA: ['LSO', 'SWZ', 'FJI'], MAESTRO: ['MWI', 'NAM', 'BWA'], ESPERTO: ['URY', 'PRY', 'MDG', 'ZWE', 'ZMB'], CADETTO: ['BOL', 'PER', 'AGO', 'MOZ'], NOVIZIO: ['AUS', 'ARG', 'NZL', 'ZAF', 'CHL'] }
-          }
+          { prompt: "Segna sulla mappa uno Stato attraversato dal Tropico del Cancro", hint: "Taglia il Sahara, la penisola arabica, l'India e il Messico.", fact: "Segna il punto più a nord in cui il Sole arriva allo zenit.", tiers: { ATLANTEA: ['OMN','MRT'], MAESTRO: ['NER','TCD','ARE','TWN'], ESPERTO: ['MLI','LBY','BGD','MMR'], CADETTO: ['DZA','SAU','IND'], NOVIZIO: ['MEX','EGY','CHN'] } },
+          { prompt: "Segna sulla mappa uno Stato attraversato dal meridiano di Greenwich (0°)", hint: "Scende da Londra attraverso Francia, Spagna e Africa occidentale.", fact: "Il meridiano 0° è il riferimento mondiale per la longitudine.", tiers: { ATLANTEA: ['TGO','BFA'], MAESTRO: ['MLI','GHA'], ESPERTO: ['DZA'], CADETTO: ['ESP','FRA'], NOVIZIO: ['GBR'] } },
+          { prompt: "Segna sulla mappa uno Stato attraversato dal Circolo Polare Artico", hint: "Otto nazioni toccano il regno del sole di mezzanotte.", fact: "Nel solstizio d'estate il sole non tramonta mai sopra questo parallelo.", tiers: { ATLANTEA: ['GRL'], MAESTRO: ['ISL'], ESPERTO: ['FIN','NOR'], CADETTO: ['SWE','CAN'], NOVIZIO: ['RUS','USA'] } },
+          { prompt: "Segna sulla mappa uno Stato che usa più di un fuso orario", hint: "Contano anche i territori e le isole d'oltremare!", fact: "La Francia detiene il record assoluto di fusi orari al mondo.", tiers: { ATLANTEA: ['COD','PRT'], MAESTRO: ['KAZ','MNG','ESP'], ESPERTO: ['CHL','MEX','IDN'], CADETTO: ['AUS','BRA','FRA','GBR'], NOVIZIO: ['RUS','USA','CAN'] } },
+          { prompt: "Segna sulla mappa uno Stato interamente nell’emisfero australe", hint: "Tutto il territorio nazionale deve stare a sud dell'Equatore.", fact: "L'emisfero australe ospita molta meno terraferma di quello boreale.", tiers: { ATLANTEA: ['LSO','SWZ','FJI'], MAESTRO: ['MWI','NAM','BWA'], ESPERTO: ['URY','PRY','MDG','ZWE','ZMB'], CADETTO: ['BOL','PER','AGO','MOZ'], NOVIZIO: ['AUS','ARG','NZL','ZAF','CHL'] } }
         ]
       },
       {
         id: 4, world: 1, name: "Costa dei Simboli", subtitle: "Bandiere, colori e stemmi",
         questions: [
-          {
-            prompt: "Segna sulla mappa uno Stato la cui bandiera include il colore arancione",
-            hint: "Valgono anche piccoli stemmi o dettagli centrali.",
-            fact: "Solo una dozzina di bandiere nazionali al mondo sfoggia l'arancione.",
-            tiers: { ATLANTEA: ['SLV', 'NIC'], MAESTRO: ['ZMB', 'BTN'], ESPERTO: ['ARM', 'CYP', 'LKA'], CADETTO: ['CIV', 'IRL', 'NER'], NOVIZIO: ['IND'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato con bandiera di soli due colori",
-            hint: "Pensa ai bicolori rosso-bianco o blu-giallo.",
-            fact: "Molte tra le bandiere più antiche al mondo usano solo due tinte.",
-            tiers: { ATLANTEA: ['IDN', 'GRL', 'MCO'], MAESTRO: ['QAT', 'UKR'], ESPERTO: ['FIN', 'SWE', 'AUT', 'DNK'], CADETTO: ['CHE', 'GRC', 'ISR', 'POL'], NOVIZIO: ['JPN', 'CAN', 'TUR'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato con una pianta o foglia sulla bandiera",
-            hint: "Non c'è solo l'acero canadese: guarda in Medio Oriente o in Centro America.",
-            fact: "Il cedro del Libano è un simbolo millenario celebrato sulla sua bandiera.",
-            tiers: { ATLANTEA: ['LBN', 'GNQ'], MAESTRO: ['CYP', 'BLZ'], ESPERTO: ['MEX'], CADETTO: ['BRA'], NOVIZIO: ['CAN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato con una stella sola sulla bandiera",
-            hint: "Guarda in Africa settentrionale, Sud-est asiatico o Caraibi.",
-            fact: "La stella solitaria simboleggia spesso unità e indipendenza.",
-            tiers: { ATLANTEA: ['SOM', 'DJI'], MAESTRO: ['VNM', 'MAR', 'CMR'], ESPERTO: ['SEN', 'GHA', 'CUB'], CADETTO: ['CHL'], NOVIZIO: ['TUR'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato nordico o scandinavo",
-            hint: "Molti condividono la celebre croce scandinava.",
-            fact: "La Dannebrog danese è la bandiera nazionale più antica ancora in uso.",
-            tiers: { ATLANTEA: ['GRL'], MAESTRO: ['ISL'], ESPERTO: ['FIN'], CADETTO: ['DNK', 'NOR'], NOVIZIO: ['SWE'] }
-          }
+          { prompt: "Segna sulla mappa uno Stato la cui bandiera include il colore arancione", hint: "Valgono anche piccoli stemmi o dettagli centrali.", fact: "Solo una dozzina di bandiere nazionali al mondo sfoggia l'arancione.", tiers: { ATLANTEA: ['SLV','NIC'], MAESTRO: ['ZMB','BTN'], ESPERTO: ['ARM','CYP','LKA'], CADETTO: ['CIV','IRL','NER'], NOVIZIO: ['IND'] } },
+          { prompt: "Segna sulla mappa uno Stato con bandiera di soli due colori", hint: "Pensa ai bicolori rosso-bianco o blu-giallo.", fact: "Molte tra le bandiere più antiche al mondo usano solo due tinte.", tiers: { ATLANTEA: ['IDN','GRL','MCO'], MAESTRO: ['QAT','UKR'], ESPERTO: ['FIN','SWE','AUT','DNK'], CADETTO: ['CHE','GRC','ISR','POL'], NOVIZIO: ['JPN','CAN','TUR'] } },
+          { prompt: "Segna sulla mappa uno Stato con una pianta o foglia sulla bandiera", hint: "Non c'è solo l'acero canadese: guarda in Medio Oriente o in Centro America.", fact: "Il cedro del Libano è un simbolo millenario celebrato sulla sua bandiera.", tiers: { ATLANTEA: ['LBN','GNQ'], MAESTRO: ['CYP','BLZ'], ESPERTO: ['MEX'], CADETTO: ['BRA'], NOVIZIO: ['CAN'] } },
+          { prompt: "Segna sulla mappa uno Stato con una stella sola sulla bandiera", hint: "Guarda in Africa settentrionale, Sud-est asiatico o Caraibi.", fact: "La stella solitaria simboleggia spesso unità e indipendenza.", tiers: { ATLANTEA: ['SOM','DJI'], MAESTRO: ['VNM','MAR','CMR'], ESPERTO: ['SEN','GHA','CUB'], CADETTO: ['CHL'], NOVIZIO: ['TUR'] } },
+          { prompt: "Segna sulla mappa uno Stato nordico o scandinavo", hint: "Molti condividono la celebre croce scandinava.", fact: "La Dannebrog danese è la bandiera nazionale più antica ancora in uso.", tiers: { ATLANTEA: ['GRL'], MAESTRO: ['ISL'], ESPERTO: ['FIN'], CADETTO: ['DNK','NOR'], NOVIZIO: ['SWE'] } }
         ]
       },
       {
         id: 5, world: 1, name: "Voci delle Americhe", subtitle: "Lingue, istmi e frontiere del Nuovo Mondo",
         questions: [
-          {
-            prompt: "Segna sulla mappa uno Stato del Sud America dove si parla spagnolo",
-            hint: "Escludi Brasile, Guyana e Suriname.",
-            fact: "Lo spagnolo è lingua ufficiale in 9 nazioni sudamericane.",
-            tiers: { ATLANTEA: ['PRY', 'URY'], MAESTRO: ['BOL', 'ECU'], ESPERTO: ['VEN', 'PER'], CADETTO: ['CHL', 'COL'], NOVIZIO: ['ARG'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato sudamericano dove NON si parla spagnolo",
-            hint: "Pensa ai territori di origine portoghese, inglese e olandese.",
-            fact: "Il Suriname è l'unico Stato delle Americhe con l'olandese come lingua ufficiale.",
-            tiers: { ATLANTEA: ['SUR'], MAESTRO: ['GUY'], NOVIZIO: ['BRA'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato dell’America Centrale (istmo)",
-            hint: "Il ponte di terra tra Messico e Colombia.",
-            fact: "L'istmo ospita sette nazioni ricchissime di biodiversità.",
-            tiers: { ATLANTEA: ['BLZ', 'SLV'], MAESTRO: ['HND', 'NIC'], ESPERTO: ['GTM'], CADETTO: ['CRI'], NOVIZIO: ['PAN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato delle Americhe senza sbocco sul mare",
-            hint: "Si trovano entrambi nel cuore del Sud America.",
-            fact: "Bolivia e Paraguay sono le uniche due nazioni americane senza costa.",
-            tiers: { ATLANTEA: ['PRY'], NOVIZIO: ['BOL'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato insulare dei Caraibi",
-            hint: "Guarda tra le Grandi Antille a sud degli Stati Uniti.",
-            fact: "I Caraibi racchiudono centinaia di isole e culture uniche.",
-            tiers: { ATLANTEA: ['JAM'], MAESTRO: ['HTI'], ESPERTO: ['DOM'], NOVIZIO: ['CUB'] }
-          }
+          { prompt: "Segna sulla mappa uno Stato del Sud America dove si parla spagnolo", hint: "Escludi Brasile, Guyana e Suriname.", fact: "Lo spagnolo è lingua ufficiale in 9 nazioni sudamericane.", tiers: { ATLANTEA: ['PRY','URY'], MAESTRO: ['BOL','ECU'], ESPERTO: ['VEN','PER'], CADETTO: ['CHL','COL'], NOVIZIO: ['ARG'] } },
+          { prompt: "Segna sulla mappa uno Stato sudamericano dove NON si parla spagnolo", hint: "Pensa ai territori di origine portoghese, inglese e olandese.", fact: "Il Suriname è l'unico Stato delle Americhe con l'olandese come lingua ufficiale.", tiers: { ATLANTEA: ['SUR'], MAESTRO: ['GUY'], NOVIZIO: ['BRA'] } },
+          { prompt: "Segna sulla mappa uno Stato dell’America Centrale (istmo)", hint: "Il ponte di terra tra Messico e Colombia.", fact: "L'istmo ospita sette nazioni ricchissime di biodiversità.", tiers: { ATLANTEA: ['BLZ','SLV'], MAESTRO: ['HND','NIC'], ESPERTO: ['GTM'], CADETTO: ['CRI'], NOVIZIO: ['PAN'] } },
+          { prompt: "Segna sulla mappa uno Stato delle Americhe senza sbocco sul mare", hint: "Si trovano entrambi nel cuore del Sud America.", fact: "Bolivia e Paraguay sono le uniche due nazioni americane senza costa.", tiers: { ATLANTEA: ['PRY'], NOVIZIO: ['BOL'] } },
+          { prompt: "Segna sulla mappa uno Stato insulare dei Caraibi", hint: "Guarda tra le Grandi Antille a sud degli Stati Uniti.", fact: "I Caraibi racchiudono centinaia di isole e culture uniche.", tiers: { ATLANTEA: ['JAM'], MAESTRO: ['HTI'], ESPERTO: ['DOM'], NOVIZIO: ['CUB'] } }
         ]
       },
       {
         id: 6, world: 1, name: "Sabbie d'Africa", subtitle: "Lingue, Corno d'Africa e terre interne",
         questions: [
-          {
-            prompt: "Segna sulla mappa uno Stato africano di lingua ufficiale francese",
-            hint: "Moltissimi Stati dell'Africa occidentale e centrale.",
-            fact: "Gran parte dei francofoni nel mondo vive nel continente africano.",
-            tiers: { ATLANTEA: ['TGO', 'BEN', 'DJI'], MAESTRO: ['GAB', 'COG', 'CAF', 'RWA', 'BDI'], ESPERTO: ['NER', 'TCD', 'MLI', 'BFA', 'GIN'], CADETTO: ['CIV', 'CMR', 'COD', 'MDG'], NOVIZIO: ['SEN', 'MAR', 'DZA', 'TUN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato africano di lingua ufficiale portoghese",
-            hint: "Coste atlantiche e sud-orientali del continente.",
-            fact: "Insieme formano il gruppo dei Paesi PALOP.",
-            tiers: { ATLANTEA: ['GNB'], ESPERTO: ['MOZ'], NOVIZIO: ['AGO'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato del Corno d’Africa",
-            hint: "La penisola orientale tra Mar Rosso e Oceano Indiano.",
-            fact: "Il Corno d'Africa è una delle regioni più antiche della storia umana.",
-            tiers: { ATLANTEA: ['DJI'], MAESTRO: ['ERI'], ESPERTO: ['SOM'], CADETTO: ['ETH'], NOVIZIO: ['KEN', 'SDN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato africano senza sbocco sul mare",
-            hint: "Guarda nel Sahel, nell'Africa centrale o australe.",
-            fact: "L'Africa conta ben 16 Stati privi di accesso diretto al mare.",
-            tiers: { ATLANTEA: ['LSO', 'SWZ', 'MWI'], MAESTRO: ['BDI', 'RWA', 'BWA'], ESPERTO: ['ZMB', 'ZWE', 'UGA', 'CAF'], CADETTO: ['TCD', 'NER', 'MLI', 'BFA'], NOVIZIO: ['ETH', 'SSD'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato dell’Africa australe (sud)",
-            hint: "La parte meridionale del continente, sotto il Tropico del Capricorno.",
-            fact: "Il Capo di Buona Speranza fu doppiato nel 1488 da Bartolomeo Diaz.",
-            tiers: { ATLANTEA: ['LSO', 'SWZ'], MAESTRO: ['BWA', 'NAM'], ESPERTO: ['ZWE', 'MOZ'], NOVIZIO: ['ZAF'] }
-          }
+          { prompt: "Segna sulla mappa uno Stato africano di lingua ufficiale francese", hint: "Moltissimi Stati dell'Africa occidentale e centrale.", fact: "Gran parte dei francofoni nel mondo vive nel continente africano.", tiers: { ATLANTEA: ['TGO','BEN','DJI'], MAESTRO: ['GAB','COG','CAF','RWA','BDI'], ESPERTO: ['NER','TCD','MLI','BFA','GIN'], CADETTO: ['CIV','CMR','COD','MDG'], NOVIZIO: ['SEN','MAR','DZA','TUN'] } },
+          { prompt: "Segna sulla mappa uno Stato africano di lingua ufficiale portoghese", hint: "Coste atlantiche e sud-orientali del continente.", fact: "Insieme formano il gruppo dei Paesi PALOP.", tiers: { ATLANTEA: ['GNB'], ESPERTO: ['MOZ'], NOVIZIO: ['AGO'] } },
+          { prompt: "Segna sulla mappa uno Stato del Corno d’Africa", hint: "La penisola orientale tra Mar Rosso e Oceano Indiano.", fact: "Il Corno d'Africa è una delle regioni più antiche della storia umana.", tiers: { ATLANTEA: ['DJI'], MAESTRO: ['ERI'], ESPERTO: ['SOM'], CADETTO: ['ETH'], NOVIZIO: ['KEN','SDN'] } },
+          { prompt: "Segna sulla mappa uno Stato africano senza sbocco sul mare", hint: "Guarda nel Sahel, nell'Africa centrale o australe.", fact: "L'Africa conta ben 16 Stati privi di accesso diretto al mare.", tiers: { ATLANTEA: ['LSO','SWZ','MWI'], MAESTRO: ['BDI','RWA','BWA'], ESPERTO: ['ZMB','ZWE','UGA','CAF'], CADETTO: ['TCD','NER','MLI','BFA'], NOVIZIO: ['ETH','SSD'] } },
+          { prompt: "Segna sulla mappa uno Stato dell’Africa australe (sud)", hint: "La parte meridionale del continente, sotto il Tropico del Capricorno.", fact: "Il Capo di Buona Speranza fu doppiato nel 1488 da Bartolomeo Diaz.", tiers: { ATLANTEA: ['LSO','SWZ'], MAESTRO: ['BWA','NAM'], ESPERTO: ['ZWE','MOZ'], NOVIZIO: ['ZAF'] } }
         ]
       },
       {
         id: 7, world: 1, name: "Vette d'Asia", subtitle: "Steppe, penisola arabica e mari orientali",
         questions: [
-          {
-            prompt: "Segna sulla mappa uno Stato della Penisola Arabica",
-            hint: "Compresa tra il Mar Rosso a ovest e il Golfo Persico a est.",
-            fact: "È la penisola più vasta della Terra per superficie.",
-            tiers: { ATLANTEA: ['KWT'], MAESTRO: ['QAT', 'OMN'], ESPERTO: ['YEM'], CADETTO: ['ARE', 'JOR'], NOVIZIO: ['SAU'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato senza sbocco sul mare in Asia Centrale",
-            hint: "Le grandi steppe tra Mar Caspio, Cina e Russia.",
-            fact: "L'Uzbekistan è doppiamente senza sbocco sul mare.",
-            tiers: { ATLANTEA: ['TJK'], MAESTRO: ['UZB', 'KGZ', 'TKM'], ESPERTO: ['AFG'], CADETTO: ['KAZ'], NOVIZIO: ['MNG'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato che confina via terra con la Russia",
-            hint: "Dalla Norvegia fino alla penisola coreana.",
-            fact: "La Russia è lo Stato più esteso del pianeta e confina con 14 nazioni.",
-            tiers: { ATLANTEA: ['PRK', 'AZE'], MAESTRO: ['GEO', 'EST', 'LVA', 'LTU'], ESPERTO: ['BLR', 'MNG', 'KAZ'], CADETTO: ['NOR', 'FIN', 'POL'], NOVIZIO: ['CHN', 'UKR'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato insulare in Asia o in Africa",
-            hint: "Isole del Mediterraneo orientale, Oceano Indiano o Pacifico.",
-            fact: "Gli Stati insulari non hanno confini terrestri continui con altri continenti.",
-            tiers: { ATLANTEA: ['BRN', 'CYP'], MAESTRO: ['TWN', 'LKA'], ESPERTO: ['MDG'], CADETTO: ['PHL'], NOVIZIO: ['JPN', 'IDN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato affacciato sul Mar Nero",
-            hint: "Collega Europa orientale, Balcani, Caucaso e Anatolia.",
-            fact: "Il Mar Nero comunica con il Mediterraneo tramite il Bosforo.",
-            tiers: { ATLANTEA: ['GEO'], MAESTRO: ['BGR'], ESPERTO: ['ROU'], CADETTO: ['UKR'], NOVIZIO: ['TUR', 'RUS'] }
-          }
+          { prompt: "Segna sulla mappa uno Stato della Penisola Arabica", hint: "Compresa tra il Mar Rosso a ovest e il Golfo Persico a est.", fact: "È la penisola più vasta della Terra per superficie.", tiers: { ATLANTEA: ['KWT'], MAESTRO: ['QAT','OMN'], ESPERTO: ['YEM'], CADETTO: ['ARE','JOR'], NOVIZIO: ['SAU'] } },
+          { prompt: "Segna sulla mappa uno Stato senza sbocco sul mare in Asia Centrale", hint: "Le grandi steppe tra Mar Caspio, Cina e Russia.", fact: "L'Uzbekistan è doppiamente senza sbocco sul mare.", tiers: { ATLANTEA: ['TJK'], MAESTRO: ['UZB','KGZ','TKM'], ESPERTO: ['AFG'], CADETTO: ['KAZ'], NOVIZIO: ['MNG'] } },
+          { prompt: "Segna sulla mappa uno Stato che confina via terra con la Russia", hint: "Dalla Norvegia fino alla penisola coreana.", fact: "La Russia è lo Stato più esteso del pianeta e confina con 14 nazioni.", tiers: { ATLANTEA: ['PRK','AZE'], MAESTRO: ['GEO','EST','LVA','LTU'], ESPERTO: ['BLR','MNG','KAZ'], CADETTO: ['NOR','FIN','POL'], NOVIZIO: ['CHN','UKR'] } },
+          { prompt: "Segna sulla mappa uno Stato insulare in Asia o in Africa", hint: "Isole del Mediterraneo orientale, Oceano Indiano o Pacifico.", fact: "Gli Stati insulari non hanno confini terrestri continui con altri continenti.", tiers: { ATLANTEA: ['BRN','CYP'], MAESTRO: ['TWN','LKA'], ESPERTO: ['MDG'], CADETTO: ['PHL'], NOVIZIO: ['JPN','IDN'] } },
+          { prompt: "Segna sulla mappa uno Stato affacciato sul Mar Nero", hint: "Collega Europa orientale, Balcani, Caucaso e Anatolia.", fact: "Il Mar Nero comunica con il Mediterraneo tramite il Bosforo.", tiers: { ATLANTEA: ['GEO'], MAESTRO: ['BGR'], ESPERTO: ['ROU'], CADETTO: ['UKR'], NOVIZIO: ['TUR','RUS'] } }
         ]
       },
       {
         id: 8, world: 1, name: "Arcipelaghi del Sud", subtitle: "Oceania e grandi isole remote",
         questions: [
-          {
-            prompt: "Segna sulla mappa uno Stato che fa parte dell’Oceania",
-            hint: "Oltre a Australia e Nuova Zelanda ci sono arcipelaghi nel Pacifico.",
-            fact: "L'Oceania comprende oltre 10.000 isole sparse nel Pacifico.",
-            tiers: { ATLANTEA: ['VUT', 'SLB'], MAESTRO: ['FJI'], ESPERTO: ['PNG'], CADETTO: ['NZL'], NOVIZIO: ['AUS'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato del Sud-est asiatico affacciato sul Pacifico",
-            hint: "Arcipelaghi equatoriali e penisole orientali.",
-            fact: "L'Indonesia è il più grande Stato arcipelago del mondo.",
-            tiers: { ATLANTEA: ['BRN', 'TLS'], MAESTRO: ['KHM'], ESPERTO: ['MYS'], CADETTO: ['VNM', 'PHL'], NOVIZIO: ['IDN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato bagnato dall’Oceano Indiano",
-            hint: "Dalla costa orientale africana fino all'Australia occidentale.",
-            fact: "L'Oceano Indiano è il terzo oceano per estensione sulla Terra.",
-            tiers: { ATLANTEA: ['OMN', 'MOZ'], MAESTRO: ['TZA', 'MDG', 'SOM'], ESPERTO: ['LKA', 'KEN', 'YEM'], CADETTO: ['ZAF', 'PAK', 'THA'], NOVIZIO: ['IND', 'AUS', 'IDN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per M",
-            hint: "Cerca tra Nord Africa, Asia, Europa e America Centrale.",
-            fact: "Dalla Mauritania al Messico, moltissimi Stati iniziano con la lettera M.",
-            tiers: { ATLANTEA: ['MDA', 'MNE', 'MKD', 'MCO', 'MLT'], MAESTRO: ['MRT', 'MLI', 'MWI', 'MMR'], ESPERTO: ['MNG', 'MOZ', 'MYS'], CADETTO: ['MDG', 'MAR'], NOVIZIO: ['MEX'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato attraversato dal Tropico del Capricorno",
-            hint: "Nell'emisfero australe, tra Sud America, Africa e Australia.",
-            fact: "Segna il punto più a sud in cui il Sole raggiunge lo zenit.",
-            tiers: { ATLANTEA: ['PRY', 'BWA'], MAESTRO: ['NAM', 'MOZ'], ESPERTO: ['MDG', 'CHL'], CADETTO: ['ZAF', 'ARG'], NOVIZIO: ['BRA', 'AUS'] }
-          }
+          { prompt: "Segna sulla mappa uno Stato che fa parte dell’Oceania", hint: "Oltre a Australia e Nuova Zelanda ci sono arcipelaghi nel Pacifico.", fact: "L'Oceania comprende oltre 10.000 isole sparse nel Pacifico.", tiers: { ATLANTEA: ['VUT','SLB'], MAESTRO: ['FJI'], ESPERTO: ['PNG'], CADETTO: ['NZL'], NOVIZIO: ['AUS'] } },
+          { prompt: "Segna sulla mappa uno Stato del Sud-est asiatico affacciato sul Pacifico", hint: "Arcipelaghi equatoriali e penisole orientali.", fact: "L'Indonesia è il più grande Stato arcipelago del mondo.", tiers: { ATLANTEA: ['BRN','TLS'], MAESTRO: ['KHM'], ESPERTO: ['MYS'], CADETTO: ['VNM','PHL'], NOVIZIO: ['IDN'] } },
+          { prompt: "Segna sulla mappa uno Stato bagnato dall’Oceano Indiano", hint: "Dalla costa orientale africana fino all'Australia occidentale.", fact: "L'Oceano Indiano è il terzo oceano per estensione sulla Terra.", tiers: { ATLANTEA: ['OMN','MOZ'], MAESTRO: ['TZA','MDG','SOM'], ESPERTO: ['LKA','KEN','YEM'], CADETTO: ['ZAF','PAK','THA'], NOVIZIO: ['IND','AUS','IDN'] } },
+          { prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per M", hint: "Cerca tra Nord Africa, Asia, Europa e America Centrale.", fact: "Dalla Mauritania al Messico, moltissimi Stati iniziano con la lettera M.", tiers: { ATLANTEA: ['MDA','MNE','MKD','MCO','MLT'], MAESTRO: ['MRT','MLI','MWI','MMR'], ESPERTO: ['MNG','MOZ','MYS'], CADETTO: ['MDG','MAR'], NOVIZIO: ['MEX'] } },
+          { prompt: "Segna sulla mappa uno Stato attraversato dal Tropico del Capricorno", hint: "Nell'emisfero australe, tra Sud America, Africa e Australia.", fact: "Segna il punto più a sud in cui il Sole raggiunge lo zenit.", tiers: { ATLANTEA: ['PRY','BWA'], MAESTRO: ['NAM','MOZ'], ESPERTO: ['MDG','CHL'], CADETTO: ['ZAF','ARG'], NOVIZIO: ['BRA','AUS'] } }
         ]
       },
       {
         id: 9, world: 1, name: "Rotte dei Balcani", subtitle: "Europa centrale, Baltico e Adriatico",
         questions: [
-          {
-            prompt: "Segna sulla mappa uno Stato affacciato sul Mar Adriatico",
-            hint: "Tra la penisola italiana e la costa balcanica.",
-            fact: "L'Adriatico è un braccio stretto del Mediterraneo tra Italia e Balcani.",
-            tiers: { ATLANTEA: ['BIH', 'MNE'], MAESTRO: ['SVN'], ESPERTO: ['ALB'], CADETTO: ['HRV'], NOVIZIO: ['ITA'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato affacciato sul Mar Baltico",
-            hint: "Europa settentrionale e orientale, dalle repubbliche baltiche alla Germania.",
-            fact: "Le repubbliche baltiche si trovano lungo la costa orientale del mare.",
-            tiers: { ATLANTEA: ['LVA', 'LTU'], MAESTRO: ['EST'], ESPERTO: ['FIN', 'DNK'], CADETTO: ['POL', 'DEU'], NOVIZIO: ['SWE', 'RUS'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato europeo attraversato dalle Alpi",
-            hint: "Una delle catene montuose più celebri d'Europa.",
-            fact: "L'arco alpino si estende dalla Francia fino alla Slovenia.",
-            tiers: { ATLANTEA: ['SVN', 'LIE', 'MCO'], MAESTRO: ['DEU'], ESPERTO: ['AUT'], CADETTO: ['CHE'], NOVIZIO: ['ITA', 'FRA'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato europeo che confina direttamente con l'Italia",
-            hint: "Oltre ai quattro grandi vicini a nord, ci sono due celebri microstati incastonati nella penisola!",
-            fact: "L'Italia confina con Francia, Svizzera, Austria, Slovenia, San Marino e Città del Vaticano.",
-            tiers: { ATLANTEA: ['SMR', 'VAT'], MAESTRO: ['SVN'], ESPERTO: ['AUT'], CADETTO: ['CHE'], NOVIZIO: ['FRA'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato che confina via terra con la Polonia",
-            hint: "Cuore dell'Europa centrale tra Baltico e Carpazi.",
-            fact: "La Polonia condivide i suoi confini con sette nazioni.",
-            tiers: { ATLANTEA: ['LTU', 'SVK'], MAESTRO: ['BLR'], ESPERTO: ['CZE'], CADETTO: ['UKR', 'RUS'], NOVIZIO: ['DEU'] }
-          }
+          { prompt: "Segna sulla mappa uno Stato affacciato sul Mar Adriatico", hint: "Tra la penisola italiana e la costa balcanica.", fact: "L'Adriatico è un braccio stretto del Mediterraneo tra Italia e Balcani.", tiers: { ATLANTEA: ['BIH','MNE'], MAESTRO: ['SVN'], ESPERTO: ['ALB'], CADETTO: ['HRV'], NOVIZIO: ['ITA'] } },
+          { prompt: "Segna sulla mappa uno Stato affacciato sul Mar Baltico", hint: "Europa settentrionale e orientale, dalle repubbliche baltiche alla Germania.", fact: "Le repubbliche baltiche si trovano lungo la costa orientale del mare.", tiers: { ATLANTEA: ['LVA','LTU'], MAESTRO: ['EST'], ESPERTO: ['FIN','DNK'], CADETTO: ['POL','DEU'], NOVIZIO: ['SWE','RUS'] } },
+          { prompt: "Segna sulla mappa uno Stato europeo attraversato dalle Alpi", hint: "Una delle catene montuose più celebri d'Europa.", fact: "L'arco alpino si estende dalla Francia fino alla Slovenia.", tiers: { ATLANTEA: ['SVN','LIE','MCO'], MAESTRO: ['DEU'], ESPERTO: ['AUT'], CADETTO: ['CHE'], NOVIZIO: ['ITA','FRA'] } },
+          { prompt: "Segna sulla mappa uno Stato europeo che confina direttamente con l'Italia", hint: "Oltre ai quattro grandi vicini a nord, ci sono due celebri microstati incastonati nella penisola!", fact: "L'Italia confina con Francia, Svizzera, Austria, Slovenia, San Marino e Città del Vaticano.", tiers: { ATLANTEA: ['SMR','VAT'], MAESTRO: ['SVN'], ESPERTO: ['AUT'], CADETTO: ['CHE'], NOVIZIO: ['FRA'] } },
+          { prompt: "Segna sulla mappa uno Stato che confina via terra con la Polonia", hint: "Cuore dell'Europa centrale tra Baltico e Carpazi.", fact: "La Polonia condivide i suoi confini con sette nazioni.", tiers: { ATLANTEA: ['LTU','SVK'], MAESTRO: ['BLR'], ESPERTO: ['CZE'], CADETTO: ['UKR','RUS'], NOVIZIO: ['DEU'] } }
         ]
       },
       {
         id: 10, world: 1, name: "Terra di Atlantea", subtitle: "La prova finale dei Gran Cartografi",
         questions: [
-          {
-            prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per S",
-            hint: "Dalle foreste del Sud America agli Stati nordici europei.",
-            fact: "La lettera S racchiude alcuni degli Stati più piccoli e remoti.",
-            tiers: { ATLANTEA: ['SUR', 'SLB', 'SLE', 'SMR'], MAESTRO: ['SSD', 'SWZ', 'SEN'], ESPERTO: ['SOM', 'SVK', 'SVN', 'SYR', 'SRB'], CADETTO: ['SDN', 'LKA'], NOVIZIO: ['ESP', 'CHE', 'SWE', 'ZAF'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per B",
-            hint: "Tra Himalaya, Balcani, Africa occidentale e Caraibi.",
-            fact: "Dal piccolo Bhutan al gigante Brasile.",
-            tiers: { ATLANTEA: ['BTN', 'BLZ', 'BDI'], MAESTRO: ['BEN', 'BFA', 'BWA', 'BRN'], ESPERTO: ['BIH', 'BGR', 'BLR'], CADETTO: ['BOL', 'BGD', 'BEL'], NOVIZIO: ['BRA'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato che confina sia con l'Atlantico che col Pacifico",
-            hint: "Pensa al ponte naturale tra Nord e Sud America.",
-            fact: "Solo pochi Paesi delle Americhe toccano entrambi gli oceani.",
-            tiers: { ATLANTEA: ['GTM', 'HND'], MAESTRO: ['CRI', 'NIC'], ESPERTO: ['PAN', 'COL'], CADETTO: ['CHL', 'MEX'], NOVIZIO: ['USA', 'CAN'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato che ha esattamente uno Stato confinante",
-            hint: "Pensa a penisole, regni incastonati, microstati o grandi isole divise.",
-            fact: "Lesotho, San Marino e Città del Vaticano sono interamente circondati da un solo Stato.",
-            tiers: { ATLANTEA: ['LSO', 'GMB', 'BRN', 'TLS', 'MCO', 'SMR', 'VAT'], MAESTRO: ['HTI', 'DOM', 'PNG'], ESPERTO: ['QAT', 'KOR'], CADETTO: ['PRT', 'IRL', 'DNK'], NOVIZIO: ['CAN', 'GBR'] }
-          },
-          {
-            prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per Z o U",
-            hint: "Guarda in Africa meridionale, Europa orientale o Asia Centrale.",
-            fact: "Solo una manciata di nazioni inizia con la lettera Z o U.",
-            tiers: { ATLANTEA: ['ZMB', 'ZWE'], MAESTRO: ['UZB', 'URY'], ESPERTO: ['UGA'], NOVIZIO: ['UKR'] }
-          }
+          { prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per S", hint: "Dalle foreste del Sud America agli Stati nordici europei.", fact: "La lettera S racchiude alcuni degli Stati più piccoli e remoti.", tiers: { ATLANTEA: ['SUR','SLB','SLE','SMR'], MAESTRO: ['SSD','SWZ','SEN'], ESPERTO: ['SOM','SVK','SVN','SYR','SRB'], CADETTO: ['SDN','LKA'], NOVIZIO: ['ESP','CHE','SWE','ZAF'] } },
+          { prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per B", hint: "Tra Himalaya, Balcani, Africa occidentale e Caraibi.", fact: "Dal piccolo Bhutan al gigante Brasile.", tiers: { ATLANTEA: ['BTN','BLZ','BDI'], MAESTRO: ['BEN','BFA','BWA','BRN'], ESPERTO: ['BIH','BGR','BLR'], CADETTO: ['BOL','BGD','BEL'], NOVIZIO: ['BRA'] } },
+          { prompt: "Segna sulla mappa uno Stato che confina sia con l'Atlantico che col Pacifico", hint: "Pensa al ponte naturale tra Nord e Sud America.", fact: "Solo pochi Paesi delle Americhe toccano entrambi gli oceani.", tiers: { ATLANTEA: ['GTM','HND'], MAESTRO: ['CRI','NIC'], ESPERTO: ['PAN','COL'], CADETTO: ['CHL','MEX'], NOVIZIO: ['USA','CAN'] } },
+          { prompt: "Segna sulla mappa uno Stato che ha esattamente uno Stato confinante", hint: "Pensa a penisole, regni incastonati, microstati o grandi isole divise.", fact: "Lesotho, San Marino e Città del Vaticano sono interamente circondati da un solo Stato.", tiers: { ATLANTEA: ['LSO','GMB','BRN','TLS','MCO','SMR','VAT'], MAESTRO: ['HTI','DOM','PNG'], ESPERTO: ['QAT','KOR'], CADETTO: ['PRT','IRL','DNK'], NOVIZIO: ['CAN','GBR'] } },
+          { prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per Z o U", hint: "Guarda in Africa meridionale, Europa orientale o Asia Centrale.", fact: "Solo una manciata di nazioni inizia con la lettera Z o U.", tiers: { ATLANTEA: ['ZMB','ZWE'], MAESTRO: ['UZB','URY'], ESPERTO: ['UGA'], NOVIZIO: ['UKR'] } }
         ]
       }
     ];
 
-    (function buildExtraLevels() {
-      const ALL_ISOS = Object.keys(IT_NAMES);
+    // Archivio completo: 160 domande tematiche uniche per i livelli 11–300
+    (function buildAllThematicLevels() {
+      const Q_BANK = [
+        // 1-20: Confini, Capitali e Geografia insolita
+        { p: "Uno Stato che si trova in due continenti contemporaneamente", h: "Tra Europa e Asia, Africa e Asia, o Asia e Oceania.", f: "Turchia, Russia, Kazakistan, Egitto, Azerbaigian, Georgia e Indonesia sono Stati transcontinentali.", t: { ATLANTEA:['AZE','GEO','IDN'], MAESTRO:['KAZ'], ESPERTO:['EGY'], CADETTO:['TUR'], NOVIZIO:['RUS'] } },
+        { p: "Uno Stato doppiamente senza sbocco sul mare", h: "Né lui né i suoi vicini toccano l'oceano: solo due al mondo!", f: "Uzbekistan e Liechtenstein sono gli unici due Stati doppiamente senza sbocco sul mare.", t: { ATLANTEA:['LIE'], NOVIZIO:['UZB'] } },
+        { p: "Uno Stato interamente circondato da un solo altro Stato (enclave)", h: "Due in Italia e uno dentro il Sudafrica.", f: "San Marino, Città del Vaticano e Lesotho sono le tre enclave sovrane del pianeta.", t: { ATLANTEA:['LSO'], MAESTRO:['SMR'], NOVIZIO:['VAT'] } },
+        { p: "Uno Stato che confina via terra con esattamente 2 soli Paesi", h: "Cerca in Europa, Medio Oriente, Africa o Americhe.", f: "Anche giganti come Stati Uniti e Mongolia confinano via terra con soli due Stati.", t: { ATLANTEA:['AND','LIE','SWZ','BTN','MDA','NPL','BGD'], MAESTRO:['URY','ECU','SLV','BLZ','KWT','LBN','EST'], ESPERTO:['SWE','NLD','TUN','MNG','YEM'], CADETTO:['PAN','CRI'], NOVIZIO:['USA'] } },
+        { p: "Uno Stato che copre più di 4 fusi orari (inclusi territori d'oltremare)", h: "Non solo i Paesi più grandi: contano le isole oceaniche!", f: "La Francia guida la classifica con 12 fusi orari, seguita da Russia e Stati Uniti (11).", t: { ATLANTEA:['GBR'], MAESTRO:['AUS','CAN'], ESPERTO:['FRA'], NOVIZIO:['RUS','USA'] } },
+        { p: "Uno Stato la cui capitale NON è la città più popolosa", h: "Succede in USA, Brasile, Australia, Canada, Turchia, Svizzera...", f: "Molte capitali furono scelte come compromesso tra grandi città rivali.", t: { ATLANTEA:['BLZ','BDI','CIV','MMR','NGA','PAK','TZA','ZAF'], MAESTRO:['BOL','ECU','KAZ','LKA','MAR','NZL','VNM'], ESPERTO:['ARE','CHE','CHN','TUR'], CADETTO:['AUS','BRA','CAN'], NOVIZIO:['USA'] } },
+        { p: "Uno Stato con più di una capitale ufficiale", h: "Cerca in Africa australe, Sud America, Asia o Europa.", f: "Il Sudafrica ha tre capitali: Pretoria, Città del Capo e Bloemfontein.", t: { ATLANTEA:['SWZ','BEN','LKA','MYS'], MAESTRO:['BOL','CHL','MNE'], ESPERTO:['NLD'], NOVIZIO:['ZAF'] } },
+        { p: "Uno Stato attraversato dal fiume Reno", h: "Nasce sulle Alpi e sfocia nel Mare del Nord.", f: "Il Reno è una delle arterie fluviali più trafficate d'Europa.", t: { ATLANTEA:['LIE'], MAESTRO:['AUT'], ESPERTO:['CHE','NLD'], CADETTO:['FRA'], NOVIZIO:['DEU'] } },
+        { p: "Uno Stato che ospita parte della Foresta Amazzonica", h: "Copre gran parte del Sud America settentrionale.", f: "L'Amazzonia si estende su 9 territori, inclusa la Guyana Francese.", t: { ATLANTEA:['SUR','GUY','FRA'], MAESTRO:['ECU','VEN'], ESPERTO:['BOL','COL','PER'], NOVIZIO:['BRA'] } },
+        { p: "Uno Stato che ricorda la forma di uno stivale sulla mappa", h: "Protende il tacco e la punta al centro del Mediterraneo.", f: "L'Italia deve il suo celebre profilo alla penisola appenninica e alle sue coste.", t: { ATLANTEA:['ITA'] } },
+        { p: "Uno Stato lungo oltre 4.000 km da nord a sud e molto stretto", h: "Stretto tra la cordigliera delle Ande e l'Oceano Pacifico.", f: "Il Cile è largo in media appena 180 km ma copre quasi 38 gradi di latitudine.", t: { ATLANTEA:['CHL'] } },
+        { p: "Uno Stato dalla caratteristica forma a «S» sul Mar Cinese Meridionale", h: "Penisola orientale del Sud-est asiatico.", f: "Il Vietnam si snoda lungo oltre 3.200 km di costa tra delta del Fiume Rosso e Mekong.", t: { ATLANTEA:['VNM'] } },
+        { p: "Uno Stato che possiede un'exclave separata da altri Paesi", h: "Es. Nakhchivan, Cabinda, Kaliningrad, Alaska o Musandam.", f: "Un'exclave è una porzione di Stato staccata fisicamente dal territorio principale.", t: { ATLANTEA:['OMN','TLS','AZE','AGO'], MAESTRO:['ARE','BRN'], ESPERTO:['ESP'], CADETTO:['RUS'], NOVIZIO:['USA'] } },
+        { p: "Uno Stato che condivide la propria isola principale con un solo vicino", h: "Pensa a Hispaniola, Irlanda, Nuova Guinea e Timor.", f: "Haiti e Rep. Dominicana condividono Hispaniola; Irlanda e Regno Unito l'isola d'Irlanda.", t: { ATLANTEA:['TLS','HTI'], MAESTRO:['DOM','PNG'], ESPERTO:['IRL'], NOVIZIO:['GBR'] } },
+        { p: "Uno Stato attraversato dal meridiano 180° (linea di cambio data)", h: "Isole del Pacifico o estremità nord-orientali di Asia e Nord America.", f: "Figi, Russia e Stati Uniti (Aleutine) sono toccati dal 180° meridiano.", t: { ATLANTEA:['FJI'], MAESTRO:['RUS'], NOVIZIO:['USA'] } },
+        { p: "Uno Stato la cui punta meridionale dista meno di 1.500 km dall'Antartide", h: "L'estremità meridionale del Sud America.", f: "Capo Horn e la Terra del Fuoco separano Cile e Argentina dal continente ghiacciato.", t: { ATLANTEA:['CHL'], NOVIZIO:['ARG'] } },
+        { p: "Uno Stato con capitale situata oltre i 2.000 metri di altitudine", h: "Sulle Ande, sull'Himalaya o sugli altopiani africani e yemeniti.", f: "La Paz (sede del governo boliviano) supera i 3.600 m; Quito e Bogotá oltrepassano i 2.600 m.", t: { ATLANTEA:['BTN','ERI','YEM'], MAESTRO:['ETH','BOL'], ESPERTO:['ECU','COL'], NOVIZIO:['MEX'] } },
+        { p: "Uno Stato con la capitale più bassa del mondo (sotto il livello del mare)", h: "Affacciata sulle sponde occidentali del Mar Caspio.", f: "Baku, capitale dell'Azerbaigian, si trova a 28 metri sotto il livello del mare.", t: { ATLANTEA:['AZE'] } },
+        { p: "Uno Stato che ospita le sponde del Mar Morto (punto più basso della Terra)", h: "Medio Oriente, nella depressione del fiume Giordano.", f: "La costa del Mar Morto si trova a oltre 430 metri sotto il livello del mare.", t: { ATLANTEA:['JOR'], NOVIZIO:['ISR'] } },
+        { p: "Uno Stato con un grande canale artificiale che collega due mari o oceani", h: "Panama, Suez, Corinto o Kiel.", f: "Il Canale di Panama unisce Atlantico e Pacifico; quello di Suez collega Mediterraneo e Mar Rosso.", t: { ATLANTEA:['GRC'], MAESTRO:['DEU'], ESPERTO:['PAN'], NOVIZIO:['EGY'] } },
 
-      function stableHash(str) {
-        let h = 2166136261;
-        for (let i = 0; i < str.length; i++) {
-          h ^= str.charCodeAt(i);
-          h = Math.imul(h, 16777619);
-        }
-        return h >>> 0;
-      }
+        // 21-40: Mari, Fiumi, Laghi e Deserti
+        { p: "Uno Stato che conta più di 1.000 isole", h: "Non pensare solo ai tropici: guarda anche in Nord Europa e Canada!", f: "Svezia, Norvegia e Finlandia contano decine o centinaia di migliaia di isole e isolotti.", t: { ATLANTEA:['EST','HRV','CHL'], MAESTRO:['GRC','FIN','NOR','SWE'], ESPERTO:['PHL','JPN'], CADETTO:['CAN','USA'], NOVIZIO:['IDN'] } },
+        { p: "Uno Stato affacciato sia sul Mar Mediterraneo sia sul Mar Rosso", h: "Due vicini del Medio Oriente / Nord Africa.", f: "Egitto e Israele toccano entrambi questi due mari storici.", t: { ATLANTEA:['ISR'], NOVIZIO:['EGY'] } },
+        { p: "Uno Stato affacciato sia sul Mar Mediterraneo sia sul Mar Nero", h: "Ponte naturale tra Europa e Asia minore.", f: "Il Bosforo e i Dardanelli mettono in comunicazione i due bacini attraverso la Turchia.", t: { ATLANTEA:['TUR'] } },
+        { p: "Uno Stato che fa parte della fascia del Sahel", h: "Zona di transizione tra il Sahara e le savane africane.", f: "Il Sahel si estende dall'Atlantico fino al Mar Rosso.", t: { ATLANTEA:['GMB','SEN','ERI'], MAESTRO:['MRT','BFA','TCD'], ESPERTO:['MLI','NER'], CADETTO:['SDN'], NOVIZIO:['NGA'] } },
+        { p: "Uno Stato attraversato dalla grande Rift Valley africana", h: "Spaccatura tettonica che attraversa l'Africa orientale.", f: "Ha creato laghi profondissimi, vulcani e alcuni dei più importanti siti paleontologici.", t: { ATLANTEA:['DJI','ERI','BDI','RWA','MWI'], MAESTRO:['ZMB','MOZ','COD'], ESPERTO:['UGA','ETH'], NOVIZIO:['KEN','TZA'] } },
+        { p: "Uno Stato affacciato sul Lago Vittoria", h: "Il più grande lago d'Africa, tra tre nazioni orientali.", f: "Tanzania, Uganda e Kenya si dividono le coste del Lago Vittoria.", t: { ATLANTEA:['UGA'], MAESTRO:['KEN'], NOVIZIO:['TZA'] } },
+        { p: "Uno Stato affacciato sul Lago Tanganica", h: "Il secondo lago più profondo al mondo, in Africa centrale.", f: "Raggiunge 1.470 metri di profondità ed è condiviso da quattro Stati.", t: { ATLANTEA:['BDI'], MAESTRO:['ZMB'], ESPERTO:['COD'], NOVIZIO:['TZA'] } },
+        { p: "Uno Stato affacciato sul Lago Titicaca", h: "Sull'altopiano andino a oltre 3.800 metri di quota.", f: "È il più grande lago navigabile ad alta quota della Terra.", t: { ATLANTEA:['BOL'], NOVIZIO:['PER'] } },
+        { p: "Uno Stato affacciato sui Grandi Laghi del Nord America", h: "La più vasta riserva superficiale di acqua dolce al mondo.", f: "Quattro dei cinque Grandi Laghi segnano il confine tra Canada e Stati Uniti.", t: { ATLANTEA:['CAN'], NOVIZIO:['USA'] } },
+        { p: "Uno Stato attraversato dal fiume Volga", h: "Il fiume più lungo d'Europa: sfocia nel Mar Caspio.", f: "Il Volga attraversa quasi interamente la Russia (con un margine minimo del delta in Kazakistan).", t: { ATLANTEA:['KAZ'], NOVIZIO:['RUS'] } },
+        { p: "Uno Stato attraversato dal fiume Senegal", h: "Africa occidentale, lungo il margine del Sahel.", f: "Segna buona parte del confine naturale tra Senegal e Mauritania.", t: { ATLANTEA:['GIN'], MAESTRO:['MLI','MRT'], NOVIZIO:['SEN'] } },
+        { p: "Uno Stato attraversato dal fiume Congo", h: "Il fiume più profondo della Terra, nell'Africa equatoriale.", f: "Oltrepassa l'Equatore ben due volte nel suo percorso verso l'Atlantico.", t: { ATLANTEA:['AGO'], MAESTRO:['COG'], NOVIZIO:['COD'] } },
+        { p: "Uno Stato attraversato dal fiume Gange", h: "Il fiume sacro che sfocia nel Golfo del Bengala.", f: "Forma insieme al Brahmaputra il più vasto delta fluviale della Terra.", t: { ATLANTEA:['BGD'], NOVIZIO:['IND'] } },
+        { p: "Uno Stato attraversato dal fiume Indo", h: "Dall'altopiano tibetano al Mare Arabico.", f: "Ha dato il nome all'India e ospitato una delle prime civiltà urbane.", t: { ATLANTEA:['CHN'], MAESTRO:['IND'], NOVIZIO:['PAK'] } },
+        { p: "Uno Stato attraversato dal fiume Giordano", h: "Scorre nella depressione del Levante fino al Mar Morto.", f: "È uno dei fiumi più citati nella storia antica del Medio Oriente.", t: { ATLANTEA:['LBN','SYR'], MAESTRO:['JOR'], NOVIZIO:['ISR'] } },
+        { p: "Uno Stato attraversato dal fiume Elba", h: "Dalla Boemia verso il Mare del Nord.", f: "Tocca città storiche come Praga (via Moldava), Dresda e Amburgo.", t: { ATLANTEA:['CZE'], NOVIZIO:['DEU'] } },
+        { p: "Uno Stato attraversato dal fiume Paraná", h: "Grande corso d'acqua del Sud America centro-meridionale.", f: "È il secondo fiume più lungo del Sud America dopo il Rio delle Amazzoni.", t: { ATLANTEA:['PRY'], MAESTRO:['ARG'], NOVIZIO:['BRA'] } },
+        { p: "Uno Stato attraversato dal fiume Orinoco", h: "Cuore settentrionale del Sud America.", f: "L'Orinoco alimenta vaste savane e l'immenso delta atlantico venezuelano.", t: { ATLANTEA:['COL'], NOVIZIO:['VEN'] } },
+        { p: "Uno Stato che ospita il deserto del Namib", h: "Uno dei deserti costieri più antichi al mondo, in Africa australe.", f: "Le sue dune rosse si tuffano direttamente nell'Oceano Atlantico.", t: { ATLANTEA:['AGO'], NOVIZIO:['NAM'] } },
+        { p: "Uno Stato che ospita parte del deserto del Kalahari", h: "Grande bacino semi-arido dell'Africa meridionale.", f: "Il Kalahari copre gran parte del Botswana e si estende in Namibia e Sudafrica.", t: { ATLANTEA:['ZAF'], MAESTRO:['NAM'], NOVIZIO:['BWA'] } },
 
-      function makeTiers(isos, seed = '') {
-        const clean = [...new Set(isos.filter(c => IT_NAMES[c]))].sort((a, b) => stableHash(seed + a) - stableHash(seed + b));
-        if (!clean.length) return { ATLANTEA: ['SUR'], MAESTRO: ['LUX'], ESPERTO: ['CHE'], CADETTO: ['AUT'], NOVIZIO: ['ITA'] };
-        const t = { ATLANTEA: [], MAESTRO: [], ESPERTO: [], CADETTO: [], NOVIZIO: [] };
-        const keys = ['ATLANTEA', 'MAESTRO', 'ESPERTO', 'CADETTO', 'NOVIZIO'];
-        clean.forEach((iso, idx) => {
-          const k = keys[Math.min(keys.length - 1, Math.floor((idx / clean.length) * keys.length))];
-          t[k].push(iso);
-        });
-        return t;
-      }
+        // 41-60: Bandiere e Simboli
+        { p: "Uno Stato con un animale sulla propria bandiera nazionale", h: "Draghi, aquile, leoni, gru o serpenti.", f: "Oltre venti bandiere nazionali raffigurano animali reali o mitologici.", t: { ATLANTEA:['BTN','GTM','PNG','MDA','MNE'], MAESTRO:['LKA','UGA','ZMB','ZWE','KAZ'], ESPERTO:['ALB','SRB','HRV','ECU','BOL'], CADETTO:['EGY','ESP'], NOVIZIO:['MEX'] } },
+        { p: "Uno Stato con la sagoma geografica della propria mappa sulla bandiera", h: "Un'isola del Mediterraneo orientale.", f: "Sulla bandiera di Cipro appare la sagoma color rame dell'isola sopra due rami d'ulivo.", t: { ATLANTEA:['CYP'] } },
+        { p: "Uno Stato con un'arma o uno scudo sulla propria bandiera", h: "Fucili, lance, spade, machete o scudi tradizionali.", f: "Lo scudo Masai appare sul Kenya, due spade incrociate sull'Oman e un machete sull'Angola.", t: { ATLANTEA:['MOZ','SWZ','GTM','OMN','HTI'], MAESTRO:['KEN','LKA','AGO'], NOVIZIO:['SAU'] } },
+        { p: "Uno Stato con il colore viola presente sulla propria bandiera", h: "Il colore più raro sulle bandiere: cerca in America Centrale!", f: "Nicaragua ed El Salvador includono un piccolo arcobaleno con il viola nel proprio stemma.", t: { ATLANTEA:['NIC'], NOVIZIO:['SLV'] } },
+        { p: "Uno Stato con una croce nordica decentrata sulla bandiera", h: "I Paesi scandinavi e nordici.", f: "La croce asimmetrica fu introdotta dalla Danimarca nel Medioevo.", t: { ATLANTEA:['ISL'], MAESTRO:['FIN'], ESPERTO:['DNK','NOR'], NOVIZIO:['SWE'] } },
+        { p: "Uno Stato con una mezzaluna sulla propria bandiera", h: "Dal Nord Africa al Sud-est asiatico.", f: "Compare in oltre una dozzina di bandiere, spesso accompagnata da una stella.", t: { ATLANTEA:['BRN','TKM','UZB','AZE'], MAESTRO:['MRT','MYS','LBY'], ESPERTO:['TUN','DZA','PAK'], NOVIZIO:['TUR'] } },
+        { p: "Uno Stato con un sole raffigurato sulla propria bandiera", h: "Sud America, Asia centrale, Africa o Estremo Oriente.", f: "Il 'Sol de Mayo' brilla su Argentina e Uruguay; il disco solare su Giappone e Bangladesh.", t: { ATLANTEA:['MKD','RWA','NAM','MWI','KGZ'], MAESTRO:['KAZ','TWN','BGD','NPL'], ESPERTO:['PHL','URY'], CADETTO:['ARG'], NOVIZIO:['JPN'] } },
+        { p: "Uno Stato con esattamente 3 strisce orizzontali senza simboli", h: "Europa centrale, Baltico, Caucaso o Africa.", f: "Un design minimalista e leggibile anche da grandissima distanza.", t: { ATLANTEA:['LUX','EST','LVA','LTU','BGR'], MAESTRO:['HUN','ARM','GAB','SLE'], ESPERTO:['AUT','NLD'], CADETTO:['RUS'], NOVIZIO:['DEU'] } },
+        { p: "Uno Stato con bandiera nazionale di forma quadrata", h: "Sono solo due in tutto il pianeta, entrambi in Europa.", f: "Svizzera e Città del Vaticano mantengono il formato quadrato storico.", t: { ATLANTEA:['VAT'], NOVIZIO:['CHE'] } },
+        { p: "Uno Stato la cui bandiera non è rettangolare né quadrata", h: "Due triangoli sovrapposti alle pendici dell'Himalaya.", f: "La bandiera del Nepal è l'unica bandiera nazionale con più di quattro lati.", t: { ATLANTEA:['NPL'] } },
+        { p: "Uno Stato con una bandiera a due sole bande orizzontali rosso e bianco", h: "Un arcipelago asiatico, un principato europeo o un Paese baltico/centroeuropeo.", f: "Indonesia e Monaco hanno il rosso sopra e il bianco sotto; la Polonia ha i colori invertiti.", t: { ATLANTEA:['MCO'], MAESTRO:['IDN'], NOVIZIO:['POL'] } },
+        { p: "Uno Stato la cui bandiera ha disegni diversi sul fronte e sul retro", h: "Un Paese senza sbocco sul mare nel cuore del Sud America.", f: "Il Paraguay mostra lo stemma nazionale sul davanti e il sigillo del Tesoro sul retro.", t: { ATLANTEA:['PRY'] } },
+        { p: "Uno Stato che ospita il Lago Baikal, il più profondo della Terra", h: "Siberia meridionale.", f: "Contiene da solo circa un quinto dell'acqua dolce liquida di tutto il pianeta.", t: { ATLANTEA:['RUS'] } },
+        { p: "Uno Stato che ospita le Cascate dell'Iguazú", h: "Al confine tra due colossi del Sud America.", f: "Oltre 270 cascate spettacolari tra Argentina e Brasile.", t: { ATLANTEA:['ARG'], NOVIZIO:['BRA'] } },
+        { p: "Uno Stato che ospita la Grande Barriera Corallina", h: "Lungo la costa nord-orientale dell'Oceania.", f: "È il più vasto ecosistema costruito da organismi viventi visibile dallo spazio.", t: { ATLANTEA:['AUS'] } },
+        { p: "Uno Stato che ospita il Monte Kilimangiaro", h: "Africa orientale, presso il confine keniano.", f: "Con i suoi 5.895 metri, è la montagna più alta del continente africano.", t: { ATLANTEA:['TZA'] } },
+        { p: "Uno Stato che ospita il Monte Everest", h: "Sulla cresta himalayana tra due nazioni asiatiche.", f: "Il tetto del mondo (8.848 m) segna il confine tra Nepal e Cina.", t: { ATLANTEA:['NPL'], NOVIZIO:['CHN'] } },
+        { p: "Uno Stato che ospita la steppa patagonica", h: "Parte meridionale del Sud America.", f: "Si divide tra la costa atlantica argentina e i fiordi pacifici cileni.", t: { ATLANTEA:['CHL'], NOVIZIO:['ARG'] } },
+        { p: "Uno Stato celebre per i suoi fiordi profondi", h: "Non solo Norvegia: anche Nuova Zelanda, Cile, Islanda e Groenlandia!", f: "Antiche valli glaciali invase dalle acque dell'oceano.", t: { ATLANTEA:['GRL','ISL'], MAESTRO:['NZL','CHL'], ESPERTO:['CAN'], NOVIZIO:['NOR'] } },
+        { p: "Uno Stato dove è possibile ammirare spesso l'Aurora Boreale", h: "Regioni attorno al Circolo Polare Artico.", f: "Il vento solare interagisce con i gas dell'alta atmosfera creando scie luminose.", t: { ATLANTEA:['GRL'], MAESTRO:['ISL','FIN'], ESPERTO:['NOR','SWE'], CADETTO:['CAN'], NOVIZIO:['RUS','USA'] } },
 
-      const QUESTION_POOL = [];
+        // 61-80: Cibo, Spezie e Bevande
+        { p: "Uno Stato tra i maggiori produttori mondiali di olio d'oliva", h: "Quasi tutti affacciati sul Mar Mediterraneo.", f: "La Spagna produce quasi la metà dell'olio mondiale, davanti a Italia, Grecia e Tunisia.", t: { ATLANTEA:['SYR','JOR','LBN'], MAESTRO:['PRT','MAR','DZA'], ESPERTO:['TUN','TUR'], CADETTO:['GRC'], NOVIZIO:['ESP','ITA'] } },
+        { p: "Uno Stato patria botanica del caffè o della cultura dell'espresso", h: "Tra gli altopiani del Corno d'Africa e il Mediterraneo.", f: "La pianta di caffè Arabica nacque spontaneamente in Etiopia; l'espresso in Italia.", t: { ATLANTEA:['YEM'], MAESTRO:['ETH'], NOVIZIO:['ITA'] } },
+        { p: "Uno Stato celebre per la produzione di sciroppo d'acero", h: "Grandi foreste decidue del Nord America.", f: "Il Québec in Canada produce oltre il 70% dello sciroppo d'acero del pianeta.", t: { ATLANTEA:['USA'], NOVIZIO:['CAN'] } },
+        { p: "Uno Stato patria originale della paella", h: "Costa mediterranea iberica.", f: "La ricetta classica della paella nacque attorno alle risaie di Valencia.", t: { ATLANTEA:['ESP'] } },
+        { p: "Uno Stato celebre per la zuppa Pho", h: "Costa orientale dell'Indocina.", f: "Il Pho è uno dei piatti simbolo del Vietnam del Nord.", t: { ATLANTEA:['VNM'] } },
+        { p: "Uno Stato patria del Pad Thai", h: "Cuore del Sud-est asiatico.", f: "Il Pad Thai divenne piatto nazionale thailandese negli anni Trenta.", t: { ATLANTEA:['THA'] } },
+        { p: "Uno Stato celebre per asado ed empanadas", h: "Cono Sud dell'America Latina.", f: "La cottura lenta alla brace è un rito conviviale diffuso tra Argentina e Uruguay.", t: { ATLANTEA:['PRY','URY'], MAESTRO:['CHL'], NOVIZIO:['ARG'] } },
+        { p: "Uno Stato patria della Feta e della Moussaka", h: "Balcani meridionali e isole del Mar Egeo.", f: "La Feta è prodotta tradizionalmente con latte di pecora e capra.", t: { ATLANTEA:['GRC'] } },
+        { p: "Uno Stato famoso per fonduta di formaggio e cioccolato alpino", h: "Nel cuore dell'arco alpino.", f: "La Svizzera vanta alcuni dei più alti consumi mondiali di cioccolato pro capite.", t: { ATLANTEA:['CHE'] } },
+        { p: "Uno Stato patria tradizionale del couscous", h: "La regione del Maghreb in Nord Africa.", f: "Il couscous è patrimonio culturale immateriale UNESCO dei Paesi maghrebini.", t: { ATLANTEA:['MRT'], MAESTRO:['LBY'], ESPERTO:['TUN','DZA'], NOVIZIO:['MAR'] } },
+        { p: "Uno Stato famoso per il mate sorseggiato con la bombilla", h: "Tra Río de la Plata, pampas e sud del Brasile.", f: "L'infuso di yerba mate è simbolo di ospitalità in Argentina, Uruguay e Paraguay.", t: { ATLANTEA:['PRY'], MAESTRO:['URY'], ESPERTO:['BRA'], NOVIZIO:['ARG'] } },
+        { p: "Uno Stato tra i maggiori produttori mondiali di zafferano", h: "La quasi totalità arriva dall'altopiano iraniano.", f: "L'Iran produce circa il 90% dello zafferano di tutto il mondo.", t: { ATLANTEA:['AFG','MAR'], MAESTRO:['GRC'], ESPERTO:['ESP','IND'], NOVIZIO:['IRN'] } },
+        { p: "Uno Stato tra i principali produttori naturali di vaniglia", h: "Una grande isola dell'Oceano Indiano guida il mercato.", f: "Il Madagascar coltiva gran parte della vaniglia naturale mondiale.", t: { ATLANTEA:['UGA','PNG'], MAESTRO:['MEX'], ESPERTO:['IDN'], NOVIZIO:['MDG'] } },
+        { p: "Uno Stato tra i maggiori produttori mondiali di tè", h: "Asia orientale, subcontinente indiano, Kenya e Turchia.", f: "Cina e India guidano la produzione globale, seguite dal Kenya.", t: { ATLANTEA:['TUR','VNM'], MAESTRO:['JPN','IDN'], ESPERTO:['LKA','KEN'], NOVIZIO:['IND','CHN'] } },
+        { p: "Uno Stato celebre per il Ramen, il Tempura e il tè Matcha", h: "Arcipelago dell'Asia orientale.", f: "La cucina giapponese washoku è patrimonio culturale UNESCO.", t: { ATLANTEA:['JPN'] } },
+        { p: "Uno Stato celebre per i waffle e le patatine fritte tradizionali", h: "Europa nord-occidentale, tra Francia e Paesi Bassi.", f: "La doppia frittura in stile belga è una vera tradizione nazionale.", t: { ATLANTEA:['BEL'] } },
+        { p: "Uno Stato celebre per baguette, croissant e centinaia di formaggi", h: "Cuore occidentale dell'Europa.", f: "In Francia si contano oltre 400 tipologie tradizionali di formaggi.", t: { ATLANTEA:['FRA'] } },
+        { p: "Uno Stato famoso nel Nuovo Mondo per la produzione vinicola", h: "Emisfero australe o Nord America occidentale.", f: "Cile, Argentina, Australia, Nuova Zelanda, Sudafrica e USA producono vini celebri ovunque.", t: { ATLANTEA:['URY'], MAESTRO:['NZL','ZAF'], ESPERTO:['AUS','CHL'], CADETTO:['ARG'], NOVIZIO:['USA'] } },
+        { p: "Uno Stato del Levante noto per hummus, falafel e baklava", h: "Costa orientale del Mediterraneo.", f: "Queste ricette attraversano secoli di cucina condivisa tra Libano, Siria, Giordania e vicini.", t: { ATLANTEA:['SYR','ISR'], MAESTRO:['JOR'], ESPERTO:['LBN'], NOVIZIO:['TUR'] } },
+        { p: "Uno Stato celebre per la festa tradizionale dell'Oktoberfest", h: "Europa centrale (Baviera).", f: "Nato nel 1810 a Monaco di Baviera per festeggiare un matrimonio reale.", t: { ATLANTEA:['DEU'] } },
 
-      'ABCDEFGHIJKLMNPQRSTUVWZ'.split('').forEach(letter => {
-        const matches = ALL_ISOS.filter(iso => cleanNameForLetter(IT_NAMES[iso]).toUpperCase().startsWith(letter));
-        if (matches.length >= 2) {
-          QUESTION_POOL.push({
-            prompt: `Segna sulla mappa uno Stato il cui nome in italiano inizia per «${letter}»`,
-            hint: `Cerca con calma tra tutti i continenti una nazione che comincia con la lettera ${letter}.`,
-            fact: `Sono ${matches.length} i Paesi in elenco che iniziano con la lettera «${letter}».`,
-            tiers: makeTiers(matches, 'start-' + letter)
-          });
-        }
-      });
+        // 81-100: Fauna e Habitat
+        { p: "Uno Stato dove vivono allo stato selvatico i gorilla di montagna", h: "Solo tre Stati vicini sui Monti Virunga in Africa centrale.", f: "La tutela congiunta di Ruanda, Uganda e Rep. Dem. del Congo ne ha aiutato la ripresa.", t: { ATLANTEA:['RWA'], MAESTRO:['UGA'], NOVIZIO:['COD'] } },
+        { p: "Uno Stato dove vive in natura il Drago di Komodo", h: "Grandi e piccole isole della Sonda nel Sud-est asiatico.", f: "Può superare i 3 metri di lunghezza ed è endemico di poche isole indonesiane.", t: { ATLANTEA:['IDN'] } },
+        { p: "Uno Stato dove vive in natura il kiwi (uccello senza ali)", h: "Isole del Pacifico sud-occidentale.", f: "Il kiwi è così iconico da dare il soprannome agli abitanti della Nuova Zelanda.", t: { ATLANTEA:['NZL'] } },
+        { p: "Uno Stato dove vivono in natura gli orsi polari", h: "I cinque territori attorno al Mar Glaciale Artico.", f: "Il Canada ospita oltre la metà della popolazione globale di orsi polari.", t: { ATLANTEA:['GRL'], MAESTRO:['NOR'], ESPERTO:['USA'], CADETTO:['RUS'], NOVIZIO:['CAN'] } },
+        { p: "Uno Stato dove vivono in natura i leoni selvatici", h: "Africa subsahariana più un'unica foresta in Asia.", f: "I leoni asiatici sopravvivono oggi solo nella riserva di Gir in India.", t: { ATLANTEA:['IND','BEN','NER','SEN'], MAESTRO:['BWA','NAM','ZMB','ZWE','MOZ'], ESPERTO:['UGA','ETH','AGO'], CADETTO:['ZAF'], NOVIZIO:['KEN','TZA'] } },
+        { p: "Uno Stato dove vivono in natura i koala", h: "Isole e foreste di eucalipto dell'Oceania.", f: "I koala si nutrono quasi esclusivamente di foglie di eucalipto e dormono fino a 18 ore.", t: { ATLANTEA:['AUS'] } },
+        { p: "Uno Stato dove vivono in natura gli oranghi", h: "Solo sulle grandi isole di Borneo e Sumatra.", f: "La parola 'orangutan' in malese e indonesiano significa 'persona della foresta'.", t: { ATLANTEA:['MYS'], NOVIZIO:['IDN'] } },
+        { p: "Uno Stato dove vivono in natura le giraffe selvatiche", h: "Savane dell'Africa subsahariana.", f: "La giraffa è il mammifero terrestre più alto al mondo.", t: { ATLANTEA:['SOM','SSD','TCD','NER','CMR','CAF','MOZ'], MAESTRO:['UGA','ETH','AGO','ZMB','ZWE'], ESPERTO:['BWA','NAM','ZAF'], NOVIZIO:['KEN','TZA'] } },
+        { p: "Uno Stato dove vivono in natura i giaguari", h: "Foreste pluviali dalle Americhe centrali all'Argentina.", f: "Il giaguaro è il più grande felino delle Americhe e adora nuotare.", t: { ATLANTEA:['SUR','GUY','BLZ','HND','GTM'], MAESTRO:['NIC','CRI','PAN','PRY','ARG'], ESPERTO:['BOL','ECU','VEN','COL'], CADETTO:['PER','MEX'], NOVIZIO:['BRA'] } },
+        { p: "Uno Stato dove vivono in natura i cammelli battriani (a due gobbe)", h: "Grandi deserti freddi dell'Asia centrale e orientale.", f: "A differenza del dromedario, il cammello battriano resiste anche a inverni gelidi.", t: { ATLANTEA:['KAZ'], MAESTRO:['MNG'], NOVIZIO:['CHN'] } },
+        { p: "Uno Stato dove vivono allo stato selvatico le renne (o caribù)", h: "Tundra artica di Eurasia e Nord America.", f: "In Lapponia le renne superano spesso in numero gli abitanti umani.", t: { ATLANTEA:['GRL'], MAESTRO:['FIN','SWE'], ESPERTO:['NOR'], CADETTO:['RUS'], NOVIZIO:['CAN','USA'] } },
+        { p: "Uno Stato con oltre il 70% del territorio coperto da foreste", h: "Cerca tra Guiane, Africa equatoriale, Scandinavia e Asia.", f: "Il Suriname è il Paese più boscoso del pianeta con oltre il 90% di foreste.", t: { ATLANTEA:['SUR','GAB','GUY','SLB'], MAESTRO:['BTN','LAO','PNG'], ESPERTO:['FIN','SWE'], NOVIZIO:['JPN'] } },
+        { p: "Uno Stato famoso per non possedere fiumi permanenti", h: "Penisola Arabica, Nord Africa arido e isole mediterranee calcaree.", f: "In questi Paesi scorrono solo letti di torrente temporanei chiamati uadi dopo rare piogge.", t: { ATLANTEA:['MLT','DJI','KWT','QAT'], MAESTRO:['ARE','OMN','YEM'], ESPERTO:['LBY'], NOVIZIO:['SAU'] } },
+        { p: "Uno Stato che ha vinto almeno un Mondiale di calcio maschile", h: "Solo otto Paesi nella storia: cinque europei e tre sudamericani.", f: "Brasile (5), Germania e Italia (4), Argentina (3), Francia e Uruguay (2), Inghilterra e Spagna (1).", t: { ATLANTEA:['URY'], MAESTRO:['ESP','GBR'], ESPERTO:['FRA','ARG'], CADETTO:['DEU','ITA'], NOVIZIO:['BRA'] } },
+        { p: "Uno Stato che ha ospitato le Olimpiadi Estive almeno due volte", h: "Tra Europa, Nord America, Asia e Oceania.", f: "Londra e Parigi hanno raggiunto quota tre edizioni estive ospitate.", t: { ATLANTEA:['GRC','DEU'], MAESTRO:['AUS','JPN'], ESPERTO:['GBR','FRA'], NOVIZIO:['USA'] } },
+        { p: "Uno Stato patria del Sumo", h: "Arcipelago del Pacifico nord-occidentale.", f: "I lottatori di sumo rispettano un cerimoniale antichissimo legato allo shintoismo.", t: { ATLANTEA:['JPN'] } },
+        { p: "Uno Stato in cui il cricket è tra gli sport più seguiti", h: "Subcontinente indiano, Regno Unito, Australia e Sudafrica.", f: "Alcune partite di Test cricket durano fino a cinque giorni consecutivi.", t: { ATLANTEA:['LKA','BGD','AFG'], MAESTRO:['ZAF','NZL','PAK'], ESPERTO:['GBR','AUS'], NOVIZIO:['IND'] } },
+        { p: "Uno Stato celebre per gli All Blacks e la danza Haka nel rugby", h: "Isole a sud-est dell'Australia.", f: "La Haka è una danza tradizionale Māori di sfida e orgoglio.", t: { ATLANTEA:['NZL'] } },
+        { p: "Uno Stato dove sono nati il golf moderno o l'hockey su ghiaccio moderno", h: "Uno in Europa settentrionale (Scozia), l'altro in Nord America.", f: "Il golf nacque in Scozia nel XV secolo; la prima partita indoor di hockey a Montréal nel 1875.", t: { ATLANTEA:['CAN'], NOVIZIO:['GBR'] } },
+        { p: "Uno Stato celebre per lo storico Gran Premio cittadino di Formula 1", h: "Piccolo principato della Costa Azzurra.", f: "Il GP di Monaco si corre sul circuito cittadino sin dal 1929.", t: { ATLANTEA:['MCO'] } },
 
-      ['a','e','i','o','n','r','s','l','d'].forEach(letter => {
-        const matches = ALL_ISOS.filter(iso => IT_NAMES[iso].toLowerCase().endsWith(letter));
-        if (matches.length >= 3) {
-          QUESTION_POOL.push({
-            prompt: `Segna sulla mappa uno Stato il cui nome in italiano termina per «${letter.toUpperCase()}»`,
-            hint: `Pronuncia il nome dello Stato in italiano e controlla l'ultima lettera.`,
-            fact: `Ben ${matches.length} Paesi nella nostra carta terminano con la lettera «${letter.toUpperCase()}».`,
-            tiers: makeTiers(matches, 'end-' + letter)
-          });
-        }
-      });
+        // 101-120: Monumenti e Meraviglie
+        { p: "Uno Stato in cui si trova la città antica di Cartagine", h: "Costa mediterranea del Nord Africa.", f: "Fondata dai Fenici nel IX secolo a.C., fu storica rivale di Roma.", t: { ATLANTEA:['TUN'] } },
+        { p: "Uno Stato che possiede le statue Moai dell'Isola di Pasqua", h: "L'isola è nel Pacifico ma appartiene a uno Stato sudamericano.", f: "Rapa Nui fa parte del Cile, a oltre 3.500 km dal continente.", t: { ATLANTEA:['CHL'] } },
+        { p: "Uno Stato che ospita il Taj Mahal", h: "Asia meridionale, nella città di Agra.", f: "Mausoleo in marmo bianco fatto erigere nel Seicento dall'imperatore Shah Jahan.", t: { ATLANTEA:['IND'] } },
+        { p: "Uno Stato che ospita il Colosseo", h: "Cuore della penisola italiana.", f: "Inaugurato nell'80 d.C., è il più grande anfiteatro del mondo antico.", t: { ATLANTEA:['ITA'] } },
+        { p: "Uno Stato in cui sorgono le rovine di Grande Zimbabwe", h: "Africa meridionale.", f: "Questa imponente città in pietra ha dato il nome allo Stato moderno.", t: { ATLANTEA:['ZWE'] } },
+        { p: "Uno Stato che ospita Chichén Itzá", h: "Penisola dello Yucatán.", f: "La piramide di Kukulcán mostra giochi d'ombra spettacolari agli equinozi.", t: { ATLANTEA:['MEX'] } },
+        { p: "Uno Stato in cui sorge la Sagrada Família", h: "Costa mediterranea spagnola.", f: "Capolavoro incompiuto di Antoni Gaudí, in costruzione dal 1882.", t: { ATLANTEA:['ESP'] } },
+        { p: "Uno Stato che ospita il Partenone", h: "Sull'Acropoli di Atene.", f: "Tempio dedicato ad Atena simbolo dell'architettura classica greca.", t: { ATLANTEA:['GRC'] } },
+        { p: "Uno Stato che ospita il Palazzo dell'Alhambra", h: "Andalusia, Europa sud-occidentale.", f: "Celebre complesso palatino e fortezza moresca a Granada.", t: { ATLANTEA:['ESP'] } },
+        { p: "Uno Stato che ospita le misteriose Linee di Nazca", h: "Deserto costiero meridionale del Sud America pacifico.", f: "Enormi geoglifi tracciati oltre duemila anni fa e visibili dall'alto.", t: { ATLANTEA:['PER'] } },
+        { p: "Uno Stato dove sorge la Valle dei Re", h: "Sulla riva occidentale del Nilo presso Luxor.", f: "Ospita oltre sessanta tombe di faraoni, inclusa quella di Tutankhamon.", t: { ATLANTEA:['EGY'] } },
+        { p: "Uno Stato attraversato dalla Grande Muraglia", h: "Confini settentrionali storici dell'Asia orientale.", f: "Si sviluppa per oltre 20.000 km contando tutte le diramazioni costruite nei secoli.", t: { ATLANTEA:['CHN'] } },
+        { p: "Uno Stato in cui si trova la città rosa di Petra", h: "Medio Oriente, tra Mar Morto e Mar Rosso.", f: "Scavata interamente nell'arenaria dai Nabatei oltre duemila anni fa.", t: { ATLANTEA:['JOR'] } },
+        { p: "Uno Stato dove sorge il complesso di templi di Angkor Wat", h: "Cuore del Sud-est asiatico.", f: "È il più grande monumento religioso mai costruito sulla Terra.", t: { ATLANTEA:['KHM'] } },
+        { p: "Uno Stato in cui sorge l'antica cittadella inca di Machu Picchu", h: "Ande centrali a oltre 2.400 m di quota.", f: "Costruita nel XV secolo e riportata alla fama internazionale nel 1911.", t: { ATLANTEA:['PER'] } },
+        { p: "Uno Stato che ospita il tempio buddista di Borobudur", h: "Isola di Giava nel Sud-est asiatico.", f: "Monumento composto da nove piattaforme sovrapposte ornate da centinaia di rilievi.", t: { ATLANTEA:['IDN'] } },
+        { p: "Uno Stato in cui si trova il cerchio megalitico di Stonehenge", h: "Pianura di Salisbury in Europa nord-occidentale.", f: "I grandi blocchi di pietra furono trasportati e allineati ai solstizi migliaia di anni fa.", t: { ATLANTEA:['GBR'] } },
+        { p: "Uno Stato in cui si trova Santa Sofia (Hagia Sophia)", h: "Sulle sponde dello stretto del Bosforo.", f: "Costruita nel VI secolo, fu per quasi mille anni la più grande cattedrale al mondo.", t: { ATLANTEA:['TUR'] } },
+        { p: "Uno Stato che ospita il grande monolite rosso di Uluru", h: "Nel cuore desertico dell'Oceania.", f: "Luogo sacro per le popolazioni aborigene Anangu da decine di millenni.", t: { ATLANTEA:['AUS'] } },
+        { p: "Uno Stato dove precipitano le Cascate del Salto Angel, le più alte al mondo", h: "Sud America settentrionale.", f: "Con un salto di 979 metri, si tuffano da un altopiano detto tepuy.", t: { ATLANTEA:['VEN'] } },
 
-      [
-        { min: 4, max: 5, label: 'cortissimo (4 o 5 lettere)' },
-        { min: 6, max: 6, label: 'di esattamente 6 lettere' },
-        { min: 7, max: 7, label: 'di esattamente 7 lettere' },
-        { min: 8, max: 8, label: 'di esattamente 8 lettere' },
-        { min: 9, max: 10, label: 'lungo (9 o 10 lettere)' },
-        { min: 11, max: 30, label: 'molto lungo (11 o più lettere)' }
-      ].forEach(rule => {
-        const matches = ALL_ISOS.filter(iso => {
-          const len = IT_NAMES[iso].replace(/[^A-Za-zÀ-ÿ]/g, '').length;
-          return len >= rule.min && len <= rule.max;
-        });
-        if (matches.length >= 4) {
-          QUESTION_POOL.push({
-            prompt: `Segna sulla mappa uno Stato con un nome in italiano ${rule.label}`,
-            hint: `Conta solo le lettere del nome (senza spazi o apostrofi).`,
-            fact: `Esistono ${matches.length} Paesi con un nome ${rule.label}.`,
-            tiers: makeTiers(matches, 'len-' + rule.min + '-' + rule.max)
-          });
-        }
-      });
+        // 121-140: Cultura, Arte, Invenzioni e Musica
+        { p: "Uno Stato che ospita le Cascate Vittoria", h: "Sul fiume Zambesi in Africa meridionale.", f: "Note localmente come Mosi-oa-Tunya, 'il fumo che tuona'.", t: { ATLANTEA:['ZMB'], NOVIZIO:['ZWE'] } },
+        { p: "Uno Stato in cui si erge il Burj Khalifa, l'edificio più alto del mondo", h: "Sul Golfo Persico.", f: "Inaugurato a Dubai nel 2010, raggiunge gli 828 metri di altezza.", t: { ATLANTEA:['ARE'] } },
+        { p: "Uno Stato dominato dal cono vulcanico sacro del Monte Fuji", h: "Non lontano da Tokyo.", f: "Alta 3.776 metri, è la vetta più alta del Giappone.", t: { ATLANTEA:['JPN'] } },
+        { p: "Uno Stato che ospita la statua del Cristo Redentore", h: "Sulla vetta del monte Corcovado.", f: "Domina la baia di Rio de Janeiro sin dal 1931.", t: { ATLANTEA:['BRA'] } },
+        { p: "Uno Stato in cui si trovano la Piazza Rossa e il Cremlino", h: "Capitale dell'Europa orientale.", f: "Complesso storico e sede del governo lungo il fiume Moscova.", t: { ATLANTEA:['RUS'] } },
+        { p: "Uno Stato celebre per canali urbani, tulipani e mulini a vento", h: "Europa nord-occidentale.", f: "Gran parte del territorio dei Paesi Bassi si trova sotto il livello del mare.", t: { ATLANTEA:['NLD'] } },
+        { p: "Uno Stato considerato la culla antica del gioco degli scacchi", h: "Subcontinente indiano.", f: "Il gioco Chaturanga si diffuse dall'India alla Persia e poi in tutta Europa.", t: { ATLANTEA:['IND'] } },
+        { p: "Uno Stato in cui furono inventati carta, stampa a caratteri mobili e bussola", h: "Antico impero dell'Asia orientale.", f: "La bussola magnetica rivoluzionò la navigazione oceanica di tutto il mondo.", t: { ATLANTEA:['CHN'] } },
+        { p: "Uno Stato in cui nacque la scrittura cuneiforme su tavolette d'argilla", h: "Storica Mesopotamia tra Tigri ed Eufrate.", f: "I Sumeri svilupparono i primi sistemi di scrittura intorno al 3200 a.C.", t: { ATLANTEA:['IRQ'] } },
+        { p: "Uno Stato dove nacquero i Giochi Olimpici dell'antichità", h: "Penisola balcanica meridionale.", f: "La prima Olimpiade documentata si tenne a Olimpia nel 776 a.C.", t: { ATLANTEA:['GRC'] } },
+        { p: "Uno Stato dove sorgeva il celebre Faro di Alessandria", h: "Delta del Nilo sul Mediterraneo.", f: "Una delle Sette Meraviglie del mondo antico, crollata dopo forti terremoti medievali.", t: { ATLANTEA:['EGY'] } },
+        { p: "Uno Stato in cui sono stati inventati i mattoncini LEGO", h: "Europa settentrionale.", f: "Nati nella cittadina danese di Billund negli anni Trenta.", t: { ATLANTEA:['DNK'] } },
+        { p: "Uno Stato celebre per il Carnevale di Rio e la Samba", h: "Sud America atlantico.", f: "La Samba fonde tradizioni ritmiche africane e brasiliane.", t: { ATLANTEA:['BRA'] } },
+        { p: "Uno Stato patria storica del Flamenco", h: "Penisola iberica meridionale.", f: "Patrimonio culturale UNESCO legato soprattutto all'Andalusia.", t: { ATLANTEA:['ESP'] } },
+        { p: "Uno Stato patria del Fado", h: "Affacciato sull'Atlantico all'estremo ovest europeo.", f: "Il Fado accompagna il sentimento della 'saudade' con chitarra portoghese.", t: { ATLANTEA:['PRT'] } },
+        { p: "Uno Stato dove sono nati il Jazz e il Blues", h: "Grandi pianure e bacino del Mississippi.", f: "Questi generi hanno trasformato l'intera musica moderna del Novecento.", t: { ATLANTEA:['USA'] } },
+        { p: "Uno Stato patria del K-Pop", h: "Penisola dell'Asia orientale.", f: "La musica pop coreana è diventata un fenomeno globale negli ultimi vent'anni.", t: { ATLANTEA:['KOR'] } },
+        { p: "Uno Stato celebre per Bollywood, una delle più grandi industrie cinematografiche", h: "Asia meridionale (Mumbai).", f: "Il cinema indiano produce oltre mille lungometraggi ogni anno.", t: { ATLANTEA:['IND'] } },
+        { p: "Uno Stato celebre per Nollywood, colosso del cinema africano", h: "Lo Stato più popoloso dell'Africa.", f: "La Nigeria è tra i primi produttori mondiali per numero di film realizzati.", t: { ATLANTEA:['NGA'] } },
+        { p: "Uno Stato celebre per la festa tradizionale del Día de los Muertos", h: "Tra Nord e Centro America.", f: "Tradizione colorata che unisce radici indigene precolombiane e influssi europei.", t: { ATLANTEA:['MEX'] } },
 
-      const THEMES = [
-        { p: "uno Stato dove vivono in natura i canguri", h: "Guarda nell'emisfero australe, tra l'Oceano Indiano e il Pacifico.", f: "I canguri vivono allo stato selvatico in Australia e, per alcune specie arboricole, anche in Nuova Guinea.", isos: ['PNG','AUS'] },
-        { p: "uno Stato dove vivono in natura i panda giganti", h: "Grandi montagne boscose dell'Asia orientale.", f: "Il panda gigante vive allo stato selvatico solo nelle foreste di bambù della Cina centrale.", isos: ['CHN'] },
-        { p: "uno Stato dove vivono in natura i lemuri", h: "Una grande isola al largo della costa sud-orientale dell'Africa.", f: "I lemuri sono endemici del Madagascar e non esistono in natura altrove.", isos: ['MDG'] },
-        { p: "uno Stato dove vivono in natura le tigri selvatiche", h: "Foreste e mangrovie dell'Asia meridionale, orientale e sud-orientale.", f: "L'India ospita oltre il 70% delle tigri selvatiche rimaste al mondo.", isos: ['BTN','MMR','LAO','VNM','MYS','IDN','NPL','BGD','RUS','IND','THA','CHN'] },
-        { p: "uno Stato dove vivono in natura i pinguini", h: "Non solo in Antartide: si spingono lungo le coste meridionali e perfino fino all'Equatore.", f: "Oltre ai continenti australi, una specie di pinguino vive anche sulle isole Galápagos in Ecuador.", isos: ['ECU','NAM','ZAF','PER','ARG','CHL','AUS','NZL'] },
-        { p: "uno Stato dove vivono in natura i lama o gli alpaca", h: "Lungo la cordigliera delle Ande in Sud America.", f: "Lama e alpaca sono domesticati da millenni sugli altopiani andini.", isos: ['ECU','ARG','CHL','BOL','PER'] },
-        { p: "uno Stato celebre per essere la patria del sushi o del ramen", h: "Un grande arcipelago dell'Asia orientale.", f: "Il sushi moderno (nigiri) nacque a Tokyo nell'Ottocento come cibo da strada veloce.", isos: ['JPN'] },
-        { p: "uno Stato famoso come patria del ceviche", h: "Costa pacifica del Sud America.", f: "Il ceviche di pesce marinato nel lime è uno dei piatti simbolo del Perù.", isos: ['ECU','PER'] },
-        { p: "uno Stato dove nasce tradizionalmente il gulasch", h: "Pianura danubiana dell'Europa centrale.", f: "Il gulasch è una zuppa ricca di carne e paprika originaria dell'Ungheria.", isos: ['HUN'] },
-        { p: "uno Stato celebre per la pizza, la pasta o il risotto", h: "Una penisola al centro del Mediterraneo.", f: "La cucina italiana conta centinaia di formati di pasta regionali.", isos: ['ITA'] },
-        { p: "uno Stato famoso per tacos, guacamole e tortillas", h: "Tra Nord e Centro America.", f: "Molti ingredienti globali come il peperoncino, il mais e il cacao hanno radici mesoamericane.", isos: ['MEX'] },
-        { p: "uno Stato celebre per il kimchi", h: "Penisola dell'Asia orientale.", f: "Il kimchi di cavolo fermentato accompagna quasi ogni pasto tradizionale coreano.", isos: ['PRK','KOR'] },
-        { p: "uno Stato produttore storico di caffè", h: "Si trovano quasi tutti nella 'fascia del caffè' tra i due tropici.", f: "Brasile, Vietnam ed Etiopia guidano la produzione mondiale di caffè.", isos: ['BDI','RWA','YEM','LAO','PNG','HND','NIC','SLV','CRI','GTM','PER','ECU','KEN','UGA','TZA','IND','IDN','MEX','COL','ETH','VNM','BRA'] },
-        { p: "uno Stato famoso per la produzione di cacao", h: "Concentrati in Africa occidentale e Sud America tropicale.", f: "Costa d'Avorio e Ghana producono insieme oltre metà del cacao mondiale.", isos: ['GNQ','SLE','LBR','TGO','BEN','PNG','PER','ECU','VEN','CMR','NGA','IDN','BRA','GHA','CIV'] },
-        { p: "uno Stato patria storica del tango", h: "Tra le grandi sponde del Río de la Plata in Sud America.", f: "Il tango nacque a fine Ottocento tra Buenos Aires e Montevideo.", isos: ['URY','ARG'] },
-        { p: "uno Stato dove è nato il reggae", h: "Un'isola dei Caraibi.", f: "Il reggae nacque in Giamaica negli anni Sessanta ed è patrimonio culturale UNESCO.", isos: ['JAM'] },
-        { p: "uno Stato in cui è stata inventata la sauna", h: "Europa settentrionale, tra migliaia di laghi e foreste.", f: "In Finlandia ci sono quasi tante saune quanti nuclei familiari.", isos: ['FIN'] },
-        { p: "uno Stato dove è nato il rugby moderno", h: "Un'isola dell'Europa nord-occidentale.", f: "La leggenda lega la nascita del rugby alla scuola omonima in Inghilterra nel 1823.", isos: ['GBR'] },
-        { p: "uno Stato europeo dell'area Schengen", h: "Include quasi tutta l'UE più Svizzera, Norvegia, Islanda e Liechtenstein.", f: "Lo spazio Schengen permette di viaggiare senza controlli alle frontiere interne.", isos: ['BGR','ROU','LIE','MLT','ISL','LUX','EST','LVA','LTU','SVN','SVK','HRV','HUN','CZE','DNK','FIN','NOR','SWE','AUT','BEL','NLD','PRT','GRC','POL','ESP','ITA','FRA','DEU','CHE'] },
-        { p: "uno Stato membro della NATO", h: "Alleanza atlantica tra Nord America ed Europa.", f: "Fondata nel 1949, conta oggi oltre 30 Paesi membri.", isos: ['MNE','ALB','MKD','EST','LVA','LTU','SVN','SVK','HRV','CZE','HUN','BGR','ROU','ISL','NOR','DNK','FIN','SWE','BEL','NLD','LUX','PRT','GRC','POL','ESP','ITA','FRA','DEU','GBR','TUR','CAN','USA'] },
-        { p: "uno Stato attraversato dalla catena delle Ande", h: "La catena montuosa continentale più lunga della Terra, in Sud America.", f: "Le Ande si estendono per oltre 7.000 km lungo la costa pacifica.", isos: ['VEN','BOL','ECU','COL','PER','CHL','ARG'] },
-        { p: "uno Stato attraversato dalle Montagne Rocciose", h: "Spina dorsale occidentale del Nord America.", f: "Si estendono dal Canada settentrionale al Nuovo Messico.", isos: ['CAN','USA'] },
-        { p: "uno Stato che ospita una parte del deserto del Sahara", h: "Il più grande deserto caldo del pianeta, nel Nord Africa.", f: "Il Sahara copre circa 9 milioni di km², quasi quanto gli Stati Uniti.", isos: ['MRT','NER','TCD','MLI','SDN','TUN','LBY','MAR','DZA','EGY'] },
-        { p: "uno Stato attraversato dal deserto del Gobi", h: "Grande deserto freddo dell'Asia orientale.", f: "Si estende tra Mongolia meridionale e Cina settentrionale.", isos: ['MNG','CHN'] },
-        { p: "uno Stato affacciato sul Mar Rosso", h: "Braccio di mare tra Africa orientale e Penisola Arabica.", f: "È collegato al Mediterraneo tramite il Canale di Suez.", isos: ['DJI','ERI','JOR','ISR','YEM','SDN','SAU','EGY'] },
-        { p: "uno Stato affacciato sul Golfo Persico", h: "Acque strategiche del Medio Oriente.", f: "Ospita alcune delle più grandi riserve energetiche del pianeta.", isos: ['KWT','QAT','ARE','OMN','IRQ','IRN','SAU'] },
-        { p: "uno Stato affacciato sul Mar Caspio", h: "Il più grande lago chiuso del mondo, tra Europa e Asia.", f: "Non ha sbocchi diretti verso l'oceano.", isos: ['AZE','TKM','KAZ','IRN','RUS'] },
-        { p: "uno Stato attraversato dal fiume Tigri o Eufrate", h: "La storica Mezzaluna Fertile del Medio Oriente.", f: "Qui nacquero le prime civiltà urbane della Mesopotamia.", isos: ['SYR','TUR','IRQ'] },
-        { p: "uno Stato attraversato dal fiume Zambesi", h: "Famoso per le spettacolari Cascate Vittoria.", f: "Lo Zambesi scorre attraverso sei Stati dell'Africa meridionale.", isos: ['BWA','AGO','NAM','ZWE','ZMB','MOZ'] },
-        { p: "uno Stato attraversato dal fiume Niger", h: "Grande fiume dell'Africa occidentale con una caratteristica curva a nord.", f: "Sfocia nell'Atlantico formando il vasto Delta del Niger.", isos: ['GIN','BEN','MLI','NER','NGA'] },
-        { p: "uno Stato attraversato dal fiume Rio delle Amazzoni", h: "Il fiume con la portata d'acqua più grande della Terra.", f: "Attraversa la foresta pluviale più estesa del pianeta.", isos: ['ECU','COL','PER','BRA'] },
-        { p: "uno Stato dove si parla ufficialmente inglese", h: "Presente in Europa, Americhe, Africa, Asia e Oceania.", f: "L'inglese è lingua ufficiale o co-ufficiale in oltre 50 nazioni.", isos: ['MLT','BWA','LSO','SWZ','GMB','SLE','LBR','NAM','ZMB','ZWE','UGA','RWA','GUY','BLZ','JAM','NZL','PHL','IND','PAK','KEN','NGA','GHA','ZAF','IRL','AUS','CAN','GBR','USA'] },
-        { p: "uno Stato dove si parla ufficialmente arabo", h: "Dal Marocco occidentale fino al Golfo Persico.", f: "L'arabo è una delle sei lingue ufficiali delle Nazioni Unite.", isos: ['DJI','SOM','MRT','LBN','JOR','QAT','KWT','OMN','YEM','SDN','TUN','LBY','SYR','IRQ','DZA','MAR','SAU','EGY'] },
-        { p: "uno Stato dove si guida a sinistra", h: "Eredità storica britannica o scelte locali in Asia, Africa e Oceania.", f: "Circa il 35% della popolazione mondiale guida sul lato sinistro.", isos: ['MLT','SUR','GUY','LSO','SWZ','BWA','MWI','ZMB','ZWE','MOZ','NAM','CYP','IRL','LKA','THA','MYS','IDN','KEN','TZA','UGA','ZAF','PAK','IND','NZL','AUS','JPN','GBR'] },
-        { p: "uno Stato con capitale che inizia con la lettera «B»", h: "Pensa a capitali europee, sudamericane o asiatiche famose.", f: "Berlino, Berna, Bruxelles, Budapest, Bucarest, Bogotà, Bangkok, Brasilia, Pechino (Beijing)...", isos: ['ROU','HUN','SRB','BEL','CHE','DEU','COL','THA','BRA','AZE','BLZ','COG','SVK','BDI','GMB'] },
-        { p: "uno Stato che utilizza l'Euro come moneta", h: "I Paesi dell'Eurozona nell'Unione Europea e i microstati convenzionati.", f: "Oltre ai Paesi dell'UE, anche Andorra, Monaco, San Marino e Città del Vaticano usano l'Euro.", isos: ['MLT','AND','MCO','SMR','VAT','CYP','LUX','EST','LVA','LTU','SVN','SVK','HRV','FIN','IRL','AUT','BEL','NLD','PRT','GRC','ESP','ITA','FRA','DEU'] },
-        { p: "uno Stato che fa parte della penisola balcanica", h: "Europa sud-orientale tra Adriatico, Ionio, Egeo e Mar Nero.", f: "I Balcani prendono il nome dall'omonima catena montuosa in Bulgaria.", isos: ['MNE','BIH','MKD','ALB','SVN','HRV','SRB','BGR','GRC'] },
-        { p: "uno Stato che fa parte del Caucaso", h: "Regione montuosa tra Mar Nero e Mar Caspio.", f: "Il Monte Elbrus è la vetta più alta d'Europa.", isos: ['GEO','ARM','AZE','RUS'] },
-        { p: "uno Stato dell'Africa occidentale", h: "Compreso tra il Sahara, l'Oceano Atlantico e il Golfo di Guinea.", f: "Una delle regioni più dinamiche e giovani al mondo.", isos: ['GNB','GMB','SLE','LBR','TGO','BEN','BFA','GIN','MRT','MLI','NER','SEN','CIV','GHA','NGA'] },
-        { p: "uno Stato dell'Africa orientale", h: "Dai Grandi Laghi alle coste dell'Oceano Indiano.", f: "Ospita il Kilimangiaro e la spettacolare Rift Valley.", isos: ['DJI','ERI','BDI','RWA','MWI','MDG','SOM','UGA','TZA','KEN','ETH','MOZ'] },
-        { p: "uno Stato che confina con l'Oceano Atlantico", h: "Sponda americana occidentale o sponda europea/africana orientale.", f: "L'Atlantico è il secondo oceano più vasto della Terra.", isos: ['SUR','GUY','GNB','GMB','SLE','LBR','TGO','BEN','GNQ','GAB','COG','NAM','AGO','SEN','CIV','GHA','CMR','NGA','URY','ARG','BRA','VEN','COL','MEX','CAN','USA','PRT','ESP','FRA','GBR','IRL','ISL','NOR','DNK','BEL','NLD','DEU','MAR','MRT','ZAF'] },
-        { p: "uno Stato affacciato sul Mar dei Caraibi", h: "Centro America, Sud America settentrionale o Antille.", f: "Acque tropicali celebri per le barriere coralline.", isos: ['BLZ','HTI','DOM','JAM','HND','NIC','CRI','PAN','COL','VEN','CUB','MEX'] },
-        { p: "uno Stato senza sbocco sul mare in Europa", h: "Circondato da altri Paesi europei, senza alcuna costa oceanica.", f: "Anche la Svizzera, l'Austria e diversi microstati non hanno accesso diretto al mare.", isos: ['AND','LIE','SMR','VAT','LUX','MKD','MDA','BLR','SVK','SRB','CZE','HUN','AUT','CHE'] },
-        { p: "uno Stato con una bandiera tricolore a bande verticali", h: "Tre fasce affiancate verticalmente.", f: "Lo stile nacque con il tricolore francese alla fine del Settecento.", isos: ['GIN','MLI','SEN','CIV','CMR','TCD','ROU','BEL','IRL','ITA','FRA','MEX','PER','NGA'] },
-        { p: "uno Stato con una bandiera tricolore a bande orizzontali", h: "Tre fasce sovrapposte orizzontalmente.", f: "Molto diffusa in Europa centrale, Africa e Medio Oriente.", isos: ['EST','LVA','LTU','LUX','BGR','HUN','AUT','NLD','DEU','RUS','ARM','AZE','GAB','SLE','GHA','COL','ECU','VEN','BOL','PRY','ARG','IND','IRN','IRQ','SYR','YEM','EGY'] },
-        { p: "uno Stato famoso per antiche piramidi o templi monumentali", h: "Non solo in Egitto: guarda anche in Sudan, Messico e Cambogia!", f: "Il Sudan ha più piramidi dell'Egitto, anche se più piccole.", isos: ['SDN','KHM','GTM','PER','MEX','IND','IDN','EGY'] },
-        { p: "uno Stato che ospita vulcani attivi", h: "Lungo l'Anello di Fuoco del Pacifico, l'Islanda o il Mediterraneo.", f: "L'Indonesia ha il maggior numero di vulcani attivi al mondo.", isos: ['ISL','VUT','SLB','PNG','ECU','CHL','COL','GTM','CRI','NIC','PHL','JPN','IDN','ITA','USA','MEX'] },
-        { p: "uno Stato attraversato dalla foresta pluviale tropicale", h: "Lungo la fascia equatoriale in America, Africa e Asia.", f: "Le foreste pluviali ospitano oltre la metà della biodiversità terrestre.", isos: ['SUR','GUY','GNQ','GAB','COG','COD','CMR','MYS','PNG','COL','PER','ECU','VEN','IDN','BRA'] }
+        // 141-160: Monete, Lingue, Alleanze e Curiosità
+        { p: "Uno Stato che usa il Dollaro come valuta (escludendo gli USA o includendo gli altri!)", h: "Canada, Oceania, Caraibi, Sud America e Africa.", f: "Molti Stati adottano un proprio Dollaro oppure usano ufficialmente il Dollaro statunitense.", t: { ATLANTEA:['LBR','NAM','GUY','SUR','BLZ','FJI','SLB'], MAESTRO:['JAM','TWN','BRN','ECU','SLV'], ESPERTO:['NZL'], CADETTO:['AUS','CAN'], NOVIZIO:['USA'] } },
+        { p: "Uno Stato che usa il Franco come valuta ufficiale", h: "Uno alpino e numerosi Paesi africani (Franco CFA o locali).", f: "Il Franco Svizzero e il Franco CFA circolano in oltre venti nazioni.", t: { ATLANTEA:['BDI','RWA','DJI','GIN','COD'], MAESTRO:['BEN','BFA','TGO','NER','MLI','TCD','CAF','GAB','COG','GNQ','GNB'], ESPERTO:['SEN','CIV','CMR'], NOVIZIO:['CHE'] } },
+        { p: "Uno Stato che usa la Corona come valuta", h: "Scandinavia, Islanda e Europa centrale.", f: "Corona svedese, norvegese, danese, islandese e ceca condividono lo stesso nome storico.", t: { ATLANTEA:['ISL'], MAESTRO:['CZE'], ESPERTO:['DNK','NOR'], NOVIZIO:['SWE'] } },
+        { p: "Uno Stato che usa la Rupia (o Rupiah) come valuta", h: "Asia meridionale e Sud-est asiatico.", f: "India, Pakistan, Nepal, Sri Lanka e Indonesia condividono questa radice monetaria.", t: { ATLANTEA:['LKA','NPL'], MAESTRO:['IDN'], ESPERTO:['PAK'], NOVIZIO:['IND'] } },
+        { p: "Uno Stato che usa il Peso come valuta", h: "America Latina e un arcipelago del Pacifico.", f: "Anche le Filippine usano il Peso come eredità del commercio storico spagnolo.", t: { ATLANTEA:['DOM','URY'], MAESTRO:['CUB','PHL'], ESPERTO:['CHL','COL'], CADETTO:['ARG'], NOVIZIO:['MEX'] } },
+        { p: "Uno Stato dove il tedesco è lingua ufficiale (o co-ufficiale)", h: "Sei nazioni nell'Europa centrale e alpina.", f: "Anche Liechtenstein, Lussemburgo e Belgio riconoscono ufficialmente il tedesco.", t: { ATLANTEA:['LIE','LUX'], MAESTRO:['BEL'], ESPERTO:['CHE'], CADETTO:['AUT'], NOVIZIO:['DEU'] } },
+        { p: "Uno Stato dove l'italiano è lingua ufficiale (o co-ufficiale)", h: "Italia, un vicino alpino e due microstati.", f: "L'italiano è lingua ufficiale in Svizzera (Canton Ticino e Grigioni), San Marino e Vaticano.", t: { ATLANTEA:['SMR','VAT'], MAESTRO:['CHE'], NOVIZIO:['ITA'] } },
+        { p: "Uno Stato membro del G7", h: "Le sette grandi economie industrializzate.", f: "Italia, Francia, Germania, Regno Unito, Stati Uniti, Canada e Giappone.", t: { ATLANTEA:['CAN'], MAESTRO:['GBR','DEU'], ESPERTO:['FRA','JPN'], NOVIZIO:['ITA','USA'] } },
+        { p: "Uno Stato situato sulla Penisola Scandinava fisica", h: "Soprattutto Norvegia e Svezia (più un lembo di Finlandia).", f: "Danimarca e Islanda sono Paesi nordici ma non stanno sulla penisola fisica.", t: { ATLANTEA:['FIN'], MAESTRO:['NOR'], NOVIZIO:['SWE'] } },
+        { p: "Uno Stato membro del Benelux", h: "Tre piccoli vicini affacciati sul Mare del Nord.", f: "Benelux unisce i nomi di Belgio, Paesi Bassi (Nederland) e Lussemburgo.", t: { ATLANTEA:['LUX'], MAESTRO:['NLD'], NOVIZIO:['BEL'] } },
+        { p: "Uno Stato attraversato dai Monti Carpazi", h: "Grande arco montuoso nell'Europa centro-orientale.", f: "I Carpazi abbracciano Romania, Ucraina, Slovacchia, Polonia, Rep. Ceca e Ungheria.", t: { ATLANTEA:['SRB','HUN'], MAESTRO:['CZE','SVK'], ESPERTO:['UKR','POL'], NOVIZIO:['ROU'] } },
+        { p: "Uno Stato attraversato dai Pirenei", h: "La barriera naturale tra penisola iberica e Francia.", f: "Ospitano il piccolo Principato di Andorra tra le vette più alte.", t: { ATLANTEA:['AND'], MAESTRO:['FRA'], NOVIZIO:['ESP'] } },
+        { p: "Uno Stato con oltre 100 milioni di abitanti", h: "Presente in Asia, Africa, Americhe e Russia.", f: "Oltre quindici nazioni al mondo superano questa soglia demografica.", t: { ATLANTEA:['ETH','EGY','COD','VNM'], MAESTRO:['PHL','BGD','NGA','PAK'], ESPERTO:['MEX','JPN','RUS'], CADETTO:['IDN','BRA'], NOVIZIO:['USA','CHN','IND'] } },
+        { p: "Uno Stato che adotta un calendario tradizionale di 13 mesi (indietro di 7–8 anni)", h: "Un grande Paese antico del Corno d'Africa.", f: "Il calendario etiope ha dodici mesi di 30 giorni e un tredicesimo mese di 5 o 6 giorni.", t: { ATLANTEA:['ETH'] } },
+        { p: "Uno Stato privo di un esercito regolare permanente", h: "Tra Centro America, Islanda, Oceania e microstati europei.", f: "La Costa Rica abolì ufficialmente il proprio esercito nel 1948.", t: { ATLANTEA:['VAT','MCO','LIE','AND','VUT','SLB'], MAESTRO:['PAN'], ESPERTO:['ISL'], NOVIZIO:['CRI'] } },
+        { p: "Uno Stato che ospita la patria della Capoeira o del Taekwondo", h: "Uno in Sud America atlantico, l'altro nella penisola coreana.", f: "La Capoeira fonde arte marziale e danza brasiliana; il Taekwondo è sport olimpico coreano.", t: { ATLANTEA:['KOR'], NOVIZIO:['BRA'] } },
+        { p: "Uno Stato dove sono nati il tango o il reggae", h: "Tra Río de la Plata e Caraibi.", f: "Il tango nacque tra Argentina e Uruguay; il reggae in Giamaica negli anni Sessanta.", t: { ATLANTEA:['URY'], MAESTRO:['JAM'], NOVIZIO:['ARG'] } },
+        { p: "Uno Stato dove è stata inventata la sauna tradizionale", h: "Europa settentrionale, patria di migliaia di laghi.", f: "In Finlandia ci sono oltre tre milioni di saune.", t: { ATLANTEA:['FIN'] } },
+        { p: "Uno Stato che ha donato o che ospita la Statua della Libertà", h: "Uno sulle sponde dell'Hudson, l'altro in Europa occidentale.", f: "La Francia regalò la Statua della Libertà agli Stati Uniti nel 1886.", t: { ATLANTEA:['FRA'], NOVIZIO:['USA'] } },
+        { p: "Uno Stato che ha uno stemma con il simbolo della foglia o pianta nazionale", h: "Pensa al cedro libanese, all'acero canadese o al pino equatoriale.", f: "Piante simboliche identificano la storia e il paesaggio di diverse nazioni.", t: { ATLANTEA:['LBN','GNQ'], MAESTRO:['CYP'], ESPERTO:['MEX'], CADETTO:['BRA'], NOVIZIO:['CAN'] } }
       ];
 
-      THEMES.forEach((th, idx) => {
-        QUESTION_POOL.push({
-          prompt: `Segna sulla mappa ${th.p}`,
-          hint: th.h,
-          fact: th.f,
-          tiers: makeTiers(th.isos, 'theme-' + idx)
-        });
-      });
-
-      const REGIONS = [
-        { name: 'Europa', isos: ['ALB','AND','AUT','BEL','BGR','BIH','BLR','CHE','CZE','DEU','DNK','ESP','EST','FIN','FRA','GBR','GRC','HRV','HUN','IRL','ISL','ITA','LIE','LTU','LUX','LVA','MCO','MDA','MKD','MLT','MNE','NLD','NOR','POL','PRT','ROU','RUS','SMR','SRB','SVK','SVN','SWE','UKR','VAT'] },
-        { name: 'Africa', isos: ['AGO','BDI','BEN','BFA','BWA','CAF','CIV','CMR','COD','COG','DJI','DZA','EGY','ERI','ETH','GAB','GHA','GIN','GMB','GNB','GNQ','KEN','LBR','LBY','LSO','MAR','MDG','MLI','MOZ','MRT','MWI','NAM','NER','NGA','RWA','SDN','SEN','SLE','SOM','SSD','SWZ','TCD','TGO','TUN','TZA','UGA','ZAF','ZMB','ZWE'] },
-        { name: 'Asia', isos: ['AFG','ARE','ARM','AZE','BGD','BRN','BTN','CHN','CYP','GEO','IDN','IND','IRN','IRQ','ISR','JOR','JPN','KAZ','KGZ','KHM','KOR','KWT','LAO','LBN','LKA','MMR','MNG','MYS','NPL','OMN','PAK','PHL','PRK','QAT','SAU','SYR','THA','TJK','TKM','TLS','TUR','TWN','UZB','VNM','YEM'] },
-        { name: 'Americhe', isos: ['ARG','BLZ','BOL','BRA','CAN','CHL','COL','CRI','CUB','DOM','ECU','GRL','GTM','GUY','HND','HTI','JAM','MEX','NIC','PAN','PER','PRY','SLV','SUR','URY','USA','VEN'] }
-      ];
-
-      REGIONS.forEach(reg => {
-        'ABCDEFGHILMNOPRSTUVWZ'.split('').forEach(letter => {
-          const matches = reg.isos.filter(iso => IT_NAMES[iso] && cleanNameForLetter(IT_NAMES[iso]).toUpperCase().startsWith(letter));
-          if (matches.length >= 1) {
-            QUESTION_POOL.push({
-              prompt: `Segna sulla mappa uno Stato in ${reg.name} il cui nome inizia per «${letter}»`,
-              hint: `Restringi lo sguardo a: ${reg.name}.`,
-              fact: `In ${reg.name} ${matches.length === 1 ? 'c’è una sola nazione' : 'ci sono ' + matches.length + ' nazioni'} con iniziale «${letter}».`,
-              tiers: makeTiers(matches, reg.name + '-s-' + letter)
-            });
-          }
-        });
-
-        ['a','e','i','o','n','s','l','r'].forEach(end => {
-          const matches = reg.isos.filter(iso => IT_NAMES[iso] && IT_NAMES[iso].toLowerCase().endsWith(end));
-          if (matches.length >= 2) {
-            QUESTION_POOL.push({
-              prompt: `Segna sulla mappa uno Stato in ${reg.name} che finisce con «${end.toUpperCase()}»`,
-              hint: `Cerca solo in ${reg.name} e controlla l'ultima lettera del nome italiano.`,
-              fact: `In ${reg.name} ci sono ${matches.length} Paesi che terminano per «${end.toUpperCase()}».`,
-              tiers: makeTiers(matches, reg.name + '-e-' + end)
-            });
-          }
-        });
-      });
-
+      const N = Q_BANK.length;
+      const PER_CYCLE = Math.floor(N / 5);
+      const STRIDES = [1, 7, 11, 13, 17, 19, 23, 29, 31, 37];
       const PREFIXES = [
-        'Capo', 'Baia', 'Stretto', 'Arcipelago', 'Isola', 'Costa', 'Porto', 'Faro',
-        'Rotta', 'Sabbie', 'Vette', 'Golfi', 'Terre', 'Laguna', 'Punta', 'Scogliera'
+        'Porto', 'Baia', 'Stretto', 'Arcipelago', 'Isola', 'Costa', 'Faro', 'Rotta', 'Sabbie', 'Vette',
+        'Golfo', 'Terre', 'Laguna', 'Punta', 'Scogliera', 'Capo', 'Passo', 'Oasi', 'Cime', 'Molo'
       ];
       const SUFFIXES = [
-        'd’Ambra', 'del Nord', 'del Sud', 'd’Oro', 'del Vento', 'di Giada',
-        'di Corallo', 'del Sole', 'delle Spezie', 'di Bronzo', 'delle Nebbie', 'd’Oltremare',
-        'del Tramonto', 'di Smeraldo', 'delle Stelle', 'd’Argento'
+        'd’Ambra', 'del Nord', 'del Sud', 'd’Oro', 'del Vento', 'di Giada', 'di Corallo', 'del Sole',
+        'delle Spezie', 'di Bronzo', 'delle Nebbie', 'd’Oltremare', 'del Tramonto', 'di Smeraldo', 'd’Argento'
       ];
 
-      let qCursor = 0;
       for (let id = 11; id <= 300; id++) {
+        const offset = id - 11;
+        const cycle = Math.floor(offset / PER_CYCLE);
+        const r = offset % PER_CYCLE;
+        const stride = STRIDES[cycle % STRIDES.length];
         const qs = [];
+        const used = new Set();
+
         for (let k = 0; k < 5; k++) {
-          qs.push(QUESTION_POOL[(qCursor + Math.floor(id / 13) + k * 7) % QUESTION_POOL.length]);
-          qCursor++;
+          let idx = (stride * (r * 5 + k) + cycle * 17) % N;
+          while (used.has(idx)) idx = (idx + 1) % N;
+          used.add(idx);
+          const item = Q_BANK[idx];
+          qs.push({
+            prompt: 'Segna sulla mappa: ' + item.p,
+            hint: item.h,
+            fact: item.f,
+            tiers: item.t
+          });
         }
-        const pref = PREFIXES[(id - 11) % PREFIXES.length];
-        const suff = SUFFIXES[Math.floor((id - 11) / PREFIXES.length) % SUFFIXES.length];
+
+        const mapped = (offset * 73) % 299;
+        const lvlName = PREFIXES[mapped % 20] + ' ' + SUFFIXES[Math.floor(mapped / 20)];
         const worldNum = id <= 100 ? 1 : (id <= 200 ? 2 : 3);
         const worldLabel = worldNum === 1 ? 'Terre Conosciute' : (worldNum === 2 ? 'Mari Inesplorati' : 'Oltre le Colonne');
+
         LEVELS.push({
           id,
           world: worldNum,
-          name: `${pref} ${suff} ${id > 30 ? '· ' + ['II','III','IV','V','VI','VII','VIII','IX','X'][Math.floor((id - 11) / 30) % 9] : ''}`.trim(),
+          name: lvlName,
           subtitle: `Mondo ${worldNum} (${worldLabel}) · Spedizione ${id} di 300`,
           questions: qs
         });
@@ -1536,20 +1310,13 @@
     const hubPlayer = urlParams.get('player') || localStorage.getItem('nickname') || localStorage.getItem('username') || 'Ospite';
 
     function returnToHub() {
-      if (window.opener && !window.opener.closed) {
-        window.close();
-        return;
-      }
-      if (document.referrer && document.referrer.includes('mastersabba')) {
-        window.location.href = document.referrer;
-        return;
-      }
+      if (window.opener && !window.opener.closed) { window.close(); return; }
+      if (document.referrer && document.referrer.includes('mastersabba')) { window.location.href = document.referrer; return; }
       window.location.href = HUB_URL;
     }
 
     function notifyHubWin(pointsGained) {
-      const MAX_HUB_PTS = 1000;
-      const safePts = Math.min(MAX_HUB_PTS, Math.max(0, Number(pointsGained) || 0));
+      const safePts = Math.min(1000, Math.max(0, Number(pointsGained) || 0));
       if (safePts <= 0) return;
       try {
         localStorage.setItem('points_Atlantea', String((Number(localStorage.getItem('points_Atlantea')) || 0) + safePts));
@@ -1650,11 +1417,7 @@
           tBtn.type = 'button';
           tBtn.className = 'world-tab' + (w.id === selectedWorldId ? ' active' : '');
           tBtn.textContent = `${w.label} (${w.range})`;
-          tBtn.addEventListener('click', () => {
-            sfxPin();
-            selectedWorldId = w.id;
-            renderHomeMenu();
-          });
+          tBtn.addEventListener('click', () => { sfxPin(); selectedWorldId = w.id; renderHomeMenu(); });
           tabsEl.appendChild(tBtn);
         });
       }
@@ -1669,7 +1432,6 @@
 
       LEVELS.forEach((lvl, idx) => {
         if (lvl.id < activeWorld.start || lvl.id > activeWorld.end) return;
-
         const unlocked = lvl.id <= progress.unlockedMax;
         const best = progress.bestScores[lvl.id];
         const atl = progress.bestAtlantea[lvl.id] || 0;
@@ -1694,7 +1456,6 @@
           <div class="lc-title">${lvl.name}</div>
           <div class="lc-stats">${unlocked ? `5 tappe${atlText} · Gioca` : 'Completa il prec.'}</div>
         `;
-
         if (unlocked) {
           card.addEventListener('click', () => {
             if (hasActiveMatch && !inSummaryMode && history.length > 0 && idx !== currentLevelIdx) {
@@ -1729,7 +1490,6 @@
 
     function initMap() {
       loadProgress();
-
       map = L.map('map', {
         center: [22, 12],
         zoom: 2.25,
@@ -1766,7 +1526,6 @@
               }
 
               layer.bindTooltip(name, { className: 'atlas-tooltip', sticky: true, direction: 'top' });
-
               layer.on({
                 mouseover: () => {
                   if (isLocked || inSummaryMode) return;
@@ -1802,26 +1561,13 @@
     }
 
     function defaultPolyStyle() {
-      return {
-        fillColor: '#EAE0C9',
-        weight: 0.9,
-        opacity: 1,
-        color: '#614E3C',
-        dashArray: '2, 2',
-        fillOpacity: 0.97
-      };
+      return { fillColor: '#EAE0C9', weight: 0.9, opacity: 1, color: '#614E3C', dashArray: '2, 2', fillOpacity: 0.97 };
     }
 
     function pinIcon(color = '#C88A3B', stroke = '#2C2016') {
       return L.divIcon({
         className: 'atlas-pin-icon',
-        html: `
-          <svg width="26" height="34" viewBox="0 0 28 36" fill="none" style="filter:drop-shadow(0 3px 4px rgba(0,0,0,0.42))">
-            <path d="M14 1.5C7.1 1.5 1.5 7.1 1.5 14C1.5 23.2 14 34.5 14 34.5C14 34.5 26.5 23.2 26.5 14C26.5 7.1 20.9 1.5 14 1.5Z" fill="${color}" stroke="${stroke}" stroke-width="2.2"/>
-            <circle cx="14" cy="14" r="5" fill="#F5EFE2" stroke="${stroke}" stroke-width="1.6"/>
-            <circle cx="14" cy="14" r="2" fill="#8C3128"/>
-          </svg>
-        `,
+        html: `<svg width="26" height="34" viewBox="0 0 28 36" fill="none" style="filter:drop-shadow(0 3px 4px rgba(0,0,0,0.42))"><path d="M14 1.5C7.1 1.5 1.5 7.1 1.5 14C1.5 23.2 14 34.5 14 34.5C14 34.5 26.5 23.2 26.5 14C26.5 7.1 20.9 1.5 14 1.5Z" fill="${color}" stroke="${stroke}" stroke-width="2.2"/><circle cx="14" cy="14" r="5" fill="#F5EFE2" stroke="${stroke}" stroke-width="1.6"/><circle cx="14" cy="14" r="2" fill="#8C3128"/></svg>`,
         iconSize: [26, 34],
         iconAnchor: [13, 33]
       });
@@ -1868,11 +1614,9 @@
       const lvl = LEVELS[idx];
       document.getElementById('sb-level-name').textContent = `Liv. ${lvl.id} · ${lvl.name}`;
       document.getElementById('sb-total-leghe').textContent = '0 leghe';
-
       document.getElementById('levels-modal').classList.add('hidden');
       document.getElementById('btn-close-levels').classList.remove('hidden');
       document.getElementById('map-top-badge').classList.remove('hidden');
-
       document.getElementById('gameplay-panel').classList.remove('hidden');
       document.getElementById('footer-gameplay').classList.remove('hidden');
       document.getElementById('summary-panel').classList.add('hidden');
@@ -1905,9 +1649,7 @@
       btnCompass.classList.remove('compass-armed');
       btnCompass.disabled = compassCharges <= 0;
       document.getElementById('compass-left').textContent = String(compassCharges);
-
       document.getElementById('btn-hint').disabled = false;
-
       document.getElementById('selected-preview').classList.add('hidden');
       document.getElementById('sidebar-result').classList.add('hidden');
       document.getElementById('result-card').classList.add('hidden');
@@ -1930,9 +1672,7 @@
       compassArmed = !compassArmed;
       document.getElementById('btn-compass').classList.toggle('compass-armed', compassArmed);
       document.getElementById('btn-confirm').textContent = compassArmed ? 'Sigilla Scelta (×2)' : 'Sigilla Scelta';
-      if (draftPinMarker) {
-        draftPinMarker.setIcon(pinIcon(compassArmed ? '#E3B330' : '#C88A3B', '#2C2016'));
-      }
+      if (draftPinMarker) draftPinMarker.setIcon(pinIcon(compassArmed ? '#E3B330' : '#C88A3B', '#2C2016'));
       sfxCompass();
     });
 
@@ -1942,7 +1682,6 @@
       totalLeghe = Math.max(0, totalLeghe - 20);
       document.getElementById('sb-total-leghe').textContent = `${totalLeghe} leghe`;
       document.getElementById('q-leghe-val').textContent = String(totalLeghe);
-
       const q = LEVELS[currentLevelIdx].questions[currentQIdx];
       const strip = document.getElementById('hint-strip');
       strip.innerHTML = `<strong style="font-style:normal; color:#8C3128;">Indizio:</strong> ${q.hint}`;
@@ -1953,24 +1692,15 @@
 
     function placeDraftPin(iso, name, latlng) {
       sfxPin();
-      if (draftSelection && isoToLayer[draftSelection.iso]) {
-        geoLayer.resetStyle(isoToLayer[draftSelection.iso]);
-      }
+      if (draftSelection && isoToLayer[draftSelection.iso]) geoLayer.resetStyle(isoToLayer[draftSelection.iso]);
       draftSelection = { iso, name, latlng };
-
-      if (draftPinMarker) {
-        map.removeLayer(draftPinMarker);
-      }
-      draftPinMarker = L.marker(latlng, {
-        icon: pinIcon(compassArmed ? '#E3B330' : '#C88A3B', '#2C2016')
-      }).addTo(map);
-
+      if (draftPinMarker) map.removeLayer(draftPinMarker);
+      draftPinMarker = L.marker(latlng, { icon: pinIcon(compassArmed ? '#E3B330' : '#C88A3B', '#2C2016') }).addTo(map);
       const layer = isoToLayer[iso];
       if (layer) {
         layer.setStyle({ fillColor: '#F0D58C', weight: 2.2, color: '#A86432', dashArray: '', fillOpacity: 0.95 });
         layer.bringToFront();
       }
-
       document.getElementById('q-pin-status').textContent = 'Segnalino pronto';
       document.getElementById('sp-country').textContent = name;
       document.getElementById('selected-preview').classList.remove('hidden');
@@ -1981,7 +1711,6 @@
       if (!draftSelection || isLocked) return;
       isLocked = true;
       sfxConfirm();
-
       document.getElementById('btn-compass').disabled = true;
       document.getElementById('btn-hint').disabled = true;
 
@@ -2017,15 +1746,10 @@
           fillOpacity: matchedTierKey === 'FUORI' ? 0.68 : 0.88
         });
         layer.bringToFront();
-        try {
-          map.flyToBounds(layer.getBounds(), { padding: [55, 55], maxZoom: 5.5, duration: 0.8 });
-        } catch (e) {}
+        try { map.flyToBounds(layer.getBounds(), { padding: [55, 55], maxZoom: 5.5, duration: 0.8 }); } catch (e) {}
       }
 
-      if (draftPinMarker) {
-        draftPinMarker.setIcon(pinIcon(matchedTierKey === 'FUORI' ? '#466078' : info.color, '#2C2016'));
-      }
-
+      if (draftPinMarker) draftPinMarker.setIcon(pinIcon(matchedTierKey === 'FUORI' ? '#466078' : info.color, '#2C2016'));
       if (matchedTierKey === 'FUORI') sfxMiss();
       else if (matchedTierKey === 'ATLANTEA') sfxAtlantea();
       else sfxStamp();
@@ -2033,17 +1757,7 @@
       totalLeghe += earned;
       document.getElementById('sb-total-leghe').textContent = `${totalLeghe} leghe`;
 
-      history.push({
-        qIdx: currentQIdx,
-        prompt: q.prompt,
-        chosenIso: iso,
-        chosenName: name,
-        chosenLatLng: latlng,
-        tier: matchedTierKey,
-        leghe: earned,
-        usedCompass,
-        fact: q.fact
-      });
+      history.push({ qIdx: currentQIdx, prompt: q.prompt, chosenIso: iso, chosenName: name, chosenLatLng: latlng, tier: matchedTierKey, leghe: earned, usedCompass, fact: q.fact });
       renderStepsBar();
 
       document.getElementById('rc-meta').textContent = `Tappa ${currentQIdx + 1} di ${lvl.questions.length}`;
@@ -2059,9 +1773,7 @@
         rcStamp.style.backgroundColor = '';
       }
       document.getElementById('rc-leghe').textContent = earned > 0 ? `+${earned} leghe` : '0 leghe';
-      document.getElementById('rc-bonus').textContent = usedCompass
-        ? (earned > 0 ? 'Bussola d’Oro ×2' : 'Bussola consumata')
-        : '';
+      document.getElementById('rc-bonus').textContent = usedCompass ? (earned > 0 ? 'Bussola d’Oro ×2' : 'Bussola consumata') : '';
       document.getElementById('result-card').classList.remove('hidden');
 
       const srStamp = document.getElementById('sr-stamp');
@@ -2111,16 +1823,10 @@
       const delta = prevBest === undefined ? finalLeghe : Math.max(0, finalLeghe - prevBest);
 
       if (isVictory) {
-        if (prevBest === undefined || finalLeghe > prevBest) {
-          progress.bestScores[lvl.id] = finalLeghe;
-        }
+        if (prevBest === undefined || finalLeghe > prevBest) progress.bestScores[lvl.id] = finalLeghe;
         const prevAtl = progress.bestAtlantea[lvl.id] || 0;
-        if (atlCount > prevAtl) {
-          progress.bestAtlantea[lvl.id] = atlCount;
-        }
-        if (delta > 0) {
-          notifyHubWin(Math.min(1000, delta));
-        }
+        if (atlCount > prevAtl) progress.bestAtlantea[lvl.id] = atlCount;
+        if (delta > 0) notifyHubWin(Math.min(1000, delta));
       }
 
       let unlockedNew = false;
@@ -2134,16 +1840,12 @@
       document.getElementById('result-card').classList.add('hidden');
       document.getElementById('gameplay-panel').classList.add('hidden');
       document.getElementById('footer-gameplay').classList.add('hidden');
-
       document.getElementById('summary-panel').classList.remove('hidden');
       document.getElementById('footer-summary').classList.remove('hidden');
       document.getElementById('mtb-mode').textContent = isVictory ? 'VITTORIA' : 'SCONFITTA';
       document.getElementById('mtb-count').textContent = '5/5';
-
       document.getElementById('sum-leghe').textContent = String(finalLeghe);
-      document.getElementById('sum-rank').textContent = isVictory
-        ? getLevelRank(finalLeghe)
-        : 'Spedizione Fallita';
+      document.getElementById('sum-rank').textContent = isVictory ? getLevelRank(finalLeghe) : 'Spedizione Fallita';
 
       const unlockMsg = document.getElementById('sum-unlock-msg');
       const btnNextLevel = document.getElementById('btn-next-level');
@@ -2154,9 +1856,7 @@
       } else if (currentLevelIdx + 1 < LEVELS.length) {
         const nextLvl = LEVELS[currentLevelIdx + 1];
         unlockMsg.style.color = '#35573C';
-        unlockMsg.textContent = unlockedNew
-          ? `Sbloccato: Liv. ${nextLvl.id} · ${nextLvl.name}!`
-          : `Prossima tappa: Liv. ${nextLvl.id} · ${nextLvl.name}`;
+        unlockMsg.textContent = unlockedNew ? `Sbloccato: Liv. ${nextLvl.id} · ${nextLvl.name}!` : `Prossima tappa: Liv. ${nextLvl.id} · ${nextLvl.name}`;
         btnNextLevel.classList.remove('hidden');
         btnNextLevel.textContent = `Livello ${nextLvl.id}: ${nextLvl.name}`;
       } else {
@@ -2167,7 +1867,6 @@
 
       const list = document.getElementById('sum-questions-list');
       list.innerHTML = '';
-
       history.forEach((h, i) => {
         const info = tierInfo(h.tier);
         const btn = document.createElement('button');
@@ -2183,10 +1882,7 @@
             <span class="sum-pts">+${h.leghe}</span>
           </div>
         `;
-        btn.addEventListener('click', () => {
-          sfxPin();
-          revealQuestionSolutions(i);
-        });
+        btn.addEventListener('click', () => { sfxPin(); revealQuestionSolutions(i); });
         list.appendChild(btn);
       });
 
@@ -2197,10 +1893,7 @@
     function revealQuestionSolutions(qIdx) {
       solActiveQIdx = qIdx;
       clearMap();
-
-      document.querySelectorAll('.sum-item').forEach(el => {
-        el.classList.toggle('active-sol', Number(el.dataset.qidx) === qIdx);
-      });
+      document.querySelectorAll('.sum-item').forEach(el => { el.classList.toggle('active-sol', Number(el.dataset.qidx) === qIdx); });
 
       const q = LEVELS[currentLevelIdx].questions[qIdx];
       const h = history[qIdx];
@@ -2212,60 +1905,32 @@
         (q.tiers[t.key] || []).forEach(iso => {
           if (seen.has(iso) || !isoToLayer[iso]) return;
           seen.add(iso);
-          solValidList.push({
-            iso,
-            name: countryName(iso, iso),
-            tier: t.key,
-            leghe: t.leghe,
-            color: t.color,
-            border: t.border,
-            text: t.text
-          });
+          solValidList.push({ iso, name: countryName(iso, iso), tier: t.key, leghe: t.leghe, color: t.color, border: t.border, text: t.text });
         });
       });
 
       solValidList.forEach(item => {
         const layer = isoToLayer[item.iso];
-        if (layer) {
-          layer.setStyle({ fillColor: item.color, weight: 1.5, color: '#2C2016', dashArray: '', fillOpacity: 0.92 });
-        }
+        if (layer) layer.setStyle({ fillColor: item.color, weight: 1.5, color: '#2C2016', dashArray: '', fillOpacity: 0.92 });
         if (item.tier === 'ATLANTEA' && isoToCenter[item.iso]) {
-          const m = L.marker(isoToCenter[item.iso], {
-            icon: L.divIcon({ className: '', html: `<div class="map-gold-label">${item.name}</div>`, iconSize: null })
-          }).addTo(map);
-          m.on('click', () => {
-            const idx = solValidList.findIndex(x => x.iso === item.iso);
-            if (idx >= 0) openSolutionCard(idx);
-          });
+          const m = L.marker(isoToCenter[item.iso], { icon: L.divIcon({ className: '', html: `<div class="map-gold-label">${item.name}</div>`, iconSize: null }) }).addTo(map);
+          m.on('click', () => { const idx = solValidList.findIndex(x => x.iso === item.iso); if (idx >= 0) openSolutionCard(idx); });
           mapGoldLabels.push(m);
         }
       });
 
       if (h && h.chosenLatLng) {
-        draftPinMarker = L.marker(h.chosenLatLng, {
-          icon: pinIcon(h.tier === 'FUORI' ? '#466078' : tierInfo(h.tier).color, '#8C3128')
-        }).addTo(map);
-        if (h.tier === 'FUORI' && isoToLayer[h.chosenIso]) {
-          isoToLayer[h.chosenIso].setStyle({ color: '#8C3128', weight: 3.2, dashArray: '' });
-        }
+        draftPinMarker = L.marker(h.chosenLatLng, { icon: pinIcon(h.tier === 'FUORI' ? '#466078' : tierInfo(h.tier).color, '#8C3128') }).addTo(map);
+        if (h.tier === 'FUORI' && isoToLayer[h.chosenIso]) isoToLayer[h.chosenIso].setStyle({ color: '#8C3128', weight: 3.2, dashArray: '' });
       }
 
       const bd = document.getElementById('sum-breakdown');
       bd.innerHTML = `<div class="bd-title">Soluzioni Domanda ${qIdx + 1}:</div>`;
-
       TIERS.forEach(t => {
         const items = solValidList.filter(i => i.tier === t.key);
         if (!items.length) return;
         const sec = document.createElement('div');
-        sec.innerHTML = `
-          <div class="bd-head">
-            <span class="bd-label">
-              <span class="bd-swatch" style="background:${t.color};"></span>
-              <span>${t.label}</span>
-            </span>
-            <span style="color:#614E3C;">+${t.leghe}</span>
-          </div>
-        `;
+        sec.innerHTML = `<div class="bd-head"><span class="bd-label"><span class="bd-swatch" style="background:${t.color};"></span><span>${t.label}</span></span><span style="color:#614E3C;">+${t.leghe}</span></div>`;
         const row = document.createElement('div');
         row.className = 'bd-row';
         items.forEach((item, idx) => {
@@ -2276,17 +1941,12 @@
           sp.textContent = item.name;
           sp.addEventListener('click', () => { sfxPin(); openSolutionCard(gIdx); });
           row.appendChild(sp);
-          if (idx < items.length - 1) {
-            const dot = document.createElement('span');
-            dot.textContent = '·';
-            row.appendChild(dot);
-          }
+          if (idx < items.length - 1) { const dot = document.createElement('span'); dot.textContent = '·'; row.appendChild(dot); }
         });
         sec.appendChild(row);
         bd.appendChild(sec);
       });
       bd.classList.remove('hidden');
-
       openSolutionCard(0);
     }
 
@@ -2320,10 +1980,7 @@
         bar.appendChild(seg);
       });
 
-      document.querySelectorAll('.country-chip').forEach(el => {
-        el.classList.toggle('active', el.dataset.iso === item.iso);
-      });
-
+      document.querySelectorAll('.country-chip').forEach(el => { el.classList.toggle('active', el.dataset.iso === item.iso); });
       document.getElementById('solution-card').classList.remove('hidden');
       const c = isoToCenter[item.iso];
       if (c) map.flyTo(c, Math.max(map.getZoom(), 3.75), { duration: 0.6 });
@@ -2338,14 +1995,8 @@
       btnToggleLevels.setAttribute('aria-expanded', String(!hidden));
     });
 
-    document.getElementById('btn-play-now').addEventListener('click', () => {
-      sfxPin();
-      startLevel(getNextPlayableLevelIdx());
-    });
-
-    document.getElementById('sc-close').addEventListener('click', () => {
-      document.getElementById('solution-card').classList.add('hidden');
-    });
+    document.getElementById('btn-play-now').addEventListener('click', () => { sfxPin(); startLevel(getNextPlayableLevelIdx()); });
+    document.getElementById('sc-close').addEventListener('click', () => { document.getElementById('solution-card').classList.add('hidden'); });
     document.getElementById('sc-prev').addEventListener('click', () => { sfxPin(); openSolutionCard(solCardIdx - 1); });
     document.getElementById('sc-next').addEventListener('click', () => { sfxPin(); openSolutionCard(solCardIdx + 1); });
 
@@ -2359,18 +2010,10 @@
     }
 
     document.getElementById('btn-levels').addEventListener('click', openLevelsModal);
-    document.getElementById('btn-close-levels').addEventListener('click', () => {
-      document.getElementById('levels-modal').classList.add('hidden');
-    });
+    document.getElementById('btn-close-levels').addEventListener('click', () => { document.getElementById('levels-modal').classList.add('hidden'); });
     document.getElementById('btn-sum-levels').addEventListener('click', openLevelsModal);
-    document.getElementById('btn-sum-replay').addEventListener('click', () => {
-      sfxPin();
-      startLevel(currentLevelIdx);
-    });
-    document.getElementById('btn-next-level').addEventListener('click', () => {
-      sfxPin();
-      if (currentLevelIdx + 1 < LEVELS.length) startLevel(currentLevelIdx + 1);
-    });
+    document.getElementById('btn-sum-replay').addEventListener('click', () => { sfxPin(); startLevel(currentLevelIdx); });
+    document.getElementById('btn-next-level').addEventListener('click', () => { sfxPin(); if (currentLevelIdx + 1 < LEVELS.length) startLevel(currentLevelIdx + 1); });
 
     const btnReset = document.getElementById('btn-reset-progress');
     let resetTimer = null;
@@ -2378,10 +2021,7 @@
       if (!resetArmed) {
         resetArmed = true;
         btnReset.textContent = 'Sicuro? Clicca di nuovo';
-        resetTimer = setTimeout(() => {
-          resetArmed = false;
-          btnReset.textContent = 'Azzera progressi';
-        }, 4000);
+        resetTimer = setTimeout(() => { resetArmed = false; btnReset.textContent = 'Azzera progressi'; }, 4000);
         return;
       }
       clearTimeout(resetTimer);
@@ -2399,18 +2039,9 @@
     document.getElementById('btn-menu-privacy').addEventListener('click', openPrivacy);
     document.getElementById('btn-close-privacy').addEventListener('click', closePrivacy);
     document.getElementById('btn-ok-privacy').addEventListener('click', closePrivacy);
-
-    document.getElementById('btn-back-hub').addEventListener('click', (e) => {
-      e.preventDefault();
-      sfxPin();
-      returnToHub();
-    });
+    document.getElementById('btn-back-hub').addEventListener('click', (e) => { e.preventDefault(); sfxPin(); returnToHub(); });
 
     window.addEventListener('load', initMap);
-  </script>
+</script>
 </body>
 </html>
-
-
-
-
