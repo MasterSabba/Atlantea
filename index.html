@@ -855,8 +855,7 @@
       </div>
     </div>
   </div>
-
-  <script>
+<script>
     const SVG_SOUND_ON = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
     const SVG_SOUND_OFF = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
     const SVG_LOCK = '<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
@@ -925,9 +924,9 @@
       };
     }
 
-    // Solo Stati visibili e cliccabili sulla mappa mondiale standard
+    // Include i microstati presenti nel GeoJSON datasets/geo-countries
     const IT_NAMES = {
-      AFG:'Afghanistan', AGO:'Angola', ALB:'Albania', ARE:'Emirati Arabi',
+      AFG:'Afghanistan', AGO:'Angola', ALB:'Albania', AND:'Andorra', ARE:'Emirati Arabi',
       ARG:'Argentina', ARM:'Armenia', AUS:'Australia', AUT:'Austria', AZE:'Azerbaigian',
       BDI:'Burundi', BEL:'Belgio', BEN:'Benin', BFA:'Burkina Faso', BGD:'Bangladesh',
       BGR:'Bulgaria', BIH:'Bosnia ed Erzegovina', BLR:'Bielorussia', BLZ:'Belize',
@@ -944,23 +943,24 @@
       IDN:'Indonesia', IND:'India', IRL:'Irlanda', IRN:'Iran', IRQ:'Iraq', ISL:'Islanda',
       ISR:'Israele', ITA:'Italia', JAM:'Giamaica', JOR:'Giordania', JPN:'Giappone',
       KAZ:'Kazakistan', KEN:'Kenya', KGZ:'Kirghizistan', KHM:'Cambogia', KOR:'Corea del Sud',
-      KWT:'Kuwait', LAO:'Laos', LBN:'Libano', LBR:'Liberia', LBY:'Libia', LKA:'Sri Lanka',
-      LSO:'Lesotho', LTU:'Lituania', LUX:'Lussemburgo', LVA:'Lettonia', MAR:'Marocco',
-      MDA:'Moldavia', MDG:'Madagascar', MEX:'Messico', MKD:'Macedonia del Nord',
-      MLI:'Mali', MMR:'Myanmar', MNE:'Montenegro', MNG:'Mongolia',
-      MOZ:'Mozambico', MRT:'Mauritania', MWI:'Malawi', MYS:'Malesia', NAM:'Namibia',
-      NER:'Niger', NGA:'Nigeria', NIC:'Nicaragua', NLD:'Paesi Bassi', NOR:'Norvegia',
-      NPL:'Nepal', NZL:'Nuova Zelanda', OMN:'Oman', PAK:'Pakistan', PAN:'Panama',
-      PER:'Perù', PHL:'Filippine', PNG:'Papua Nuova Guinea', POL:'Polonia',
+      KWT:'Kuwait', LAO:'Laos', LBN:'Libano', LBR:'Liberia', LBY:'Libia', LIE:'Liechtenstein',
+      LKA:'Sri Lanka', LSO:'Lesotho', LTU:'Lituania', LUX:'Lussemburgo', LVA:'Lettonia',
+      MAR:'Marocco', MCO:'Monaco', MDA:'Moldavia', MDG:'Madagascar', MEX:'Messico',
+      MKD:'Macedonia del Nord', MLI:'Mali', MLT:'Malta', MMR:'Myanmar', MNE:'Montenegro',
+      MNG:'Mongolia', MOZ:'Mozambico', MRT:'Mauritania', MWI:'Malawi', MYS:'Malesia',
+      NAM:'Namibia', NER:'Niger', NGA:'Nigeria', NIC:'Nicaragua', NLD:'Paesi Bassi',
+      NOR:'Norvegia', NPL:'Nepal', NZL:'Nuova Zelanda', OMN:'Oman', PAK:'Pakistan',
+      PAN:'Panama', PER:'Perù', PHL:'Filippine', PNG:'Papua Nuova Guinea', POL:'Polonia',
       PRK:'Corea del Nord', PRT:'Portogallo', PRY:'Paraguay', QAT:'Qatar', ROU:'Romania',
       RUS:'Russia', RWA:'Ruanda', SAU:'Arabia Saudita', SDN:'Sudan', SEN:'Senegal',
-      SLB:'Isole Salomone', SLE:'Sierra Leone', SLV:'El Salvador', SOM:'Somalia',
-      SRB:'Serbia', SSD:'Sud Sudan', SUR:'Suriname', SVK:'Slovacchia', SVN:'Slovenia',
-      SWE:'Svezia', SWZ:'Eswatini', SYR:'Siria', TCD:'Ciad', TGO:'Togo', THA:'Thailandia',
-      TJK:'Tagikistan', TKM:'Turkmenistan', TLS:'Timor Est', TUN:'Tunisia', TUR:'Turchia',
-      TWN:'Taiwan', TZA:'Tanzania', UGA:'Uganda', UKR:'Ucraina', URY:'Uruguay',
-      USA:'Stati Uniti', UZB:'Uzbekistan', VEN:'Venezuela', VNM:'Vietnam', VUT:'Vanuatu',
-      YEM:'Yemen', ZAF:'Sudafrica', ZMB:'Zambia', ZWE:'Zimbabwe'
+      SLB:'Isole Salomone', SLE:'Sierra Leone', SLV:'El Salvador', SMR:'San Marino',
+      SOM:'Somalia', SRB:'Serbia', SSD:'Sud Sudan', SUR:'Suriname', SVK:'Slovacchia',
+      SVN:'Slovenia', SWE:'Svezia', SWZ:'Eswatini', SYR:'Siria', TCD:'Ciad', TGO:'Togo',
+      THA:'Thailandia', TJK:'Tagikistan', TKM:'Turkmenistan', TLS:'Timor Est', TUN:'Tunisia',
+      TUR:'Turchia', TWN:'Taiwan', TZA:'Tanzania', UGA:'Uganda', UKR:'Ucraina',
+      URY:'Uruguay', USA:'Stati Uniti', UZB:'Uzbekistan', VAT:'Città del Vaticano',
+      VEN:'Venezuela', VNM:'Vietnam', VUT:'Vanuatu', YEM:'Yemen', ZAF:'Sudafrica',
+      ZMB:'Zambia', ZWE:'Zimbabwe'
     };
 
     function countryName(iso, fallback) {
@@ -980,9 +980,9 @@
         questions: [
           {
             prompt: "Segna sulla mappa uno Stato che confina via terra con la Francia",
-            hint: "Non guardare solo in Europa: la Francia ha un vasto territorio in Sud America!",
-            fact: "Grazie alla Guyana Francese, il confine più lungo della Francia è con il Brasile.",
-            tiers: { ATLANTEA: ['SUR'], MAESTRO: ['LUX', 'BRA'], ESPERTO: ['CHE'], CADETTO: ['BEL'], NOVIZIO: ['ITA', 'ESP', 'DEU'] }
+            hint: "Non guardare solo in Europa: la Francia ha un vasto territorio in Sud America e piccoli vicini tra Pirenei e Costa Azzurra!",
+            fact: "Grazie alla Guyana Francese, il confine più lungo della Francia è con il Brasile. In Europa confina anche con Andorra e il Principato di Monaco.",
+            tiers: { ATLANTEA: ['SUR', 'AND', 'MCO'], MAESTRO: ['LUX', 'BRA'], ESPERTO: ['CHE'], CADETTO: ['BEL'], NOVIZIO: ['ITA', 'ESP', 'DEU'] }
           },
           {
             prompt: "Segna sulla mappa uno Stato attraversato dall’Equatore",
@@ -1004,9 +1004,9 @@
           },
           {
             prompt: "Segna sulla mappa uno Stato bagnato dal Mar Mediterraneo",
-            hint: "Considera anche la sponda balcanica orientale e il Medio Oriente.",
+            hint: "Considera anche la sponda balcanica orientale, il Medio Oriente e i piccoli Stati costieri o insulari.",
             fact: "Ventuno Paesi si affacciano sulle coste del Mediterraneo.",
-            tiers: { ATLANTEA: ['SVN', 'BIH', 'MNE'], MAESTRO: ['ALB', 'LBN', 'CYP'], ESPERTO: ['HRV', 'LBY', 'TUN', 'DZA', 'SYR'], CADETTO: ['MAR', 'ISR', 'GRC', 'TUR', 'EGY'], NOVIZIO: ['ITA', 'FRA', 'ESP'] }
+            tiers: { ATLANTEA: ['SVN', 'BIH', 'MNE', 'MCO', 'MLT'], MAESTRO: ['ALB', 'LBN', 'CYP'], ESPERTO: ['HRV', 'LBY', 'TUN', 'DZA', 'SYR'], CADETTO: ['MAR', 'ISR', 'GRC', 'TUR', 'EGY'], NOVIZIO: ['ITA', 'FRA', 'ESP'] }
           }
         ]
       },
@@ -1039,9 +1039,9 @@
           },
           {
             prompt: "Segna sulla mappa uno Stato che confina via terra con il Brasile",
-            hint: "Solo Cile ed Ecuador non confinano con il Brasile in Sud America.",
-            fact: "Il Brasile confina con quasi tutto il continente sudamericano.",
-            tiers: { ATLANTEA: ['SUR', 'GUY'], MAESTRO: ['PRY', 'URY'], ESPERTO: ['BOL', 'VEN'], CADETTO: ['PER', 'COL'], NOVIZIO: ['ARG'] }
+            hint: "Solo Cile ed Ecuador non confinano con il Brasile in Sud America. Ricorda anche il territorio d'oltremare francese!",
+            fact: "Il Brasile confina con quasi tutto il continente sudamericano, inclusa la Francia tramite la Guyana Francese.",
+            tiers: { ATLANTEA: ['SUR', 'GUY', 'FRA'], MAESTRO: ['PRY', 'URY'], ESPERTO: ['BOL', 'VEN'], CADETTO: ['PER', 'COL'], NOVIZIO: ['ARG'] }
           }
         ]
       },
@@ -1093,7 +1093,7 @@
             prompt: "Segna sulla mappa uno Stato con bandiera di soli due colori",
             hint: "Pensa ai bicolori rosso-bianco o blu-giallo.",
             fact: "Molte tra le bandiere più antiche al mondo usano solo due tinte.",
-            tiers: { ATLANTEA: ['IDN', 'GRL'], MAESTRO: ['QAT', 'UKR'], ESPERTO: ['FIN', 'SWE', 'AUT', 'DNK'], CADETTO: ['CHE', 'GRC', 'ISR', 'POL'], NOVIZIO: ['JPN', 'CAN', 'TUR'] }
+            tiers: { ATLANTEA: ['IDN', 'GRL', 'MCO'], MAESTRO: ['QAT', 'UKR'], ESPERTO: ['FIN', 'SWE', 'AUT', 'DNK'], CADETTO: ['CHE', 'GRC', 'ISR', 'POL'], NOVIZIO: ['JPN', 'CAN', 'TUR'] }
           },
           {
             prompt: "Segna sulla mappa uno Stato con una pianta o foglia sulla bandiera",
@@ -1245,7 +1245,7 @@
             prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per M",
             hint: "Cerca tra Nord Africa, Asia, Europa e America Centrale.",
             fact: "Dalla Mauritania al Messico, moltissimi Stati iniziano con la lettera M.",
-            tiers: { ATLANTEA: ['MDA', 'MNE', 'MKD'], MAESTRO: ['MRT', 'MLI', 'MWI', 'MMR'], ESPERTO: ['MNG', 'MOZ', 'MYS'], CADETTO: ['MDG', 'MAR'], NOVIZIO: ['MEX'] }
+            tiers: { ATLANTEA: ['MDA', 'MNE', 'MKD', 'MCO', 'MLT'], MAESTRO: ['MRT', 'MLI', 'MWI', 'MMR'], ESPERTO: ['MNG', 'MOZ', 'MYS'], CADETTO: ['MDG', 'MAR'], NOVIZIO: ['MEX'] }
           },
           {
             prompt: "Segna sulla mappa uno Stato attraversato dal Tropico del Capricorno",
@@ -1274,13 +1274,13 @@
             prompt: "Segna sulla mappa uno Stato europeo attraversato dalle Alpi",
             hint: "Una delle catene montuose più celebri d'Europa.",
             fact: "L'arco alpino si estende dalla Francia fino alla Slovenia.",
-            tiers: { ATLANTEA: ['SVN'], MAESTRO: ['DEU'], ESPERTO: ['AUT'], CADETTO: ['CHE'], NOVIZIO: ['ITA', 'FRA'] }
+            tiers: { ATLANTEA: ['SVN', 'LIE', 'MCO'], MAESTRO: ['DEU'], ESPERTO: ['AUT'], CADETTO: ['CHE'], NOVIZIO: ['ITA', 'FRA'] }
           },
           {
             prompt: "Segna sulla mappa uno Stato europeo che confina direttamente con l'Italia",
-            hint: "I quattro Stati visibili sulla mappa che confinano a nord con l'Italia (esclusi San Marino e Città del Vaticano).",
-            fact: "L'Italia confina con Francia, Svizzera, Austria e Slovenia (oltre ai microstati San Marino e Città del Vaticano, non cliccabili su questa mappa).",
-            tiers: { ATLANTEA: ['SVN'], MAESTRO: ['AUT'], ESPERTO: ['CHE'], NOVIZIO: ['FRA'] }
+            hint: "Oltre ai quattro grandi vicini a nord, ci sono due celebri microstati incastonati nella penisola!",
+            fact: "L'Italia confina con Francia, Svizzera, Austria, Slovenia, San Marino e Città del Vaticano.",
+            tiers: { ATLANTEA: ['SMR', 'VAT'], MAESTRO: ['SVN'], ESPERTO: ['AUT'], CADETTO: ['CHE'], NOVIZIO: ['FRA'] }
           },
           {
             prompt: "Segna sulla mappa uno Stato che confina via terra con la Polonia",
@@ -1297,7 +1297,7 @@
             prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per S",
             hint: "Dalle foreste del Sud America agli Stati nordici europei.",
             fact: "La lettera S racchiude alcuni degli Stati più piccoli e remoti.",
-            tiers: { ATLANTEA: ['SUR', 'SLB', 'SLE'], MAESTRO: ['SSD', 'SWZ', 'SEN'], ESPERTO: ['SOM', 'SVK', 'SVN', 'SYR', 'SRB'], CADETTO: ['SDN', 'LKA'], NOVIZIO: ['ESP', 'CHE', 'SWE', 'ZAF'] }
+            tiers: { ATLANTEA: ['SUR', 'SLB', 'SLE', 'SMR'], MAESTRO: ['SSD', 'SWZ', 'SEN'], ESPERTO: ['SOM', 'SVK', 'SVN', 'SYR', 'SRB'], CADETTO: ['SDN', 'LKA'], NOVIZIO: ['ESP', 'CHE', 'SWE', 'ZAF'] }
           },
           {
             prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per B",
@@ -1313,9 +1313,9 @@
           },
           {
             prompt: "Segna sulla mappa uno Stato che ha esattamente uno Stato confinante",
-            hint: "Pensa a penisole, regni incastonati o grandi isole divise.",
-            fact: "Il Lesotho è interamente circondato dal Sudafrica.",
-            tiers: { ATLANTEA: ['LSO', 'GMB', 'BRN', 'TLS'], MAESTRO: ['HTI', 'DOM', 'PNG'], ESPERTO: ['QAT', 'KOR'], CADETTO: ['PRT', 'IRL', 'DNK'], NOVIZIO: ['CAN', 'GBR'] }
+            hint: "Pensa a penisole, regni incastonati, microstati o grandi isole divise.",
+            fact: "Lesotho, San Marino e Città del Vaticano sono interamente circondati da un solo Stato.",
+            tiers: { ATLANTEA: ['LSO', 'GMB', 'BRN', 'TLS', 'MCO', 'SMR', 'VAT'], MAESTRO: ['HTI', 'DOM', 'PNG'], ESPERTO: ['QAT', 'KOR'], CADETTO: ['PRT', 'IRL', 'DNK'], NOVIZIO: ['CAN', 'GBR'] }
           },
           {
             prompt: "Segna sulla mappa uno Stato il cui nome in italiano inizia per Z o U",
@@ -1418,7 +1418,7 @@
         { p: "uno Stato dove è nato il reggae", h: "Un'isola dei Caraibi.", f: "Il reggae nacque in Giamaica negli anni Sessanta ed è patrimonio culturale UNESCO.", isos: ['JAM'] },
         { p: "uno Stato in cui è stata inventata la sauna", h: "Europa settentrionale, tra migliaia di laghi e foreste.", f: "In Finlandia ci sono quasi tante saune quanti nuclei familiari.", isos: ['FIN'] },
         { p: "uno Stato dove è nato il rugby moderno", h: "Un'isola dell'Europa nord-occidentale.", f: "La leggenda lega la nascita del rugby alla scuola omonima in Inghilterra nel 1823.", isos: ['GBR'] },
-        { p: "uno Stato europeo dell'area Schengen", h: "Include quasi tutta l'UE più Svizzera, Norvegia e Islanda.", f: "Lo spazio Schengen permette di viaggiare senza controlli alle frontiere interne.", isos: ['BGR','ROU','ISL','LUX','EST','LVA','LTU','SVN','SVK','HRV','HUN','CZE','DNK','FIN','NOR','SWE','AUT','BEL','NLD','PRT','GRC','POL','ESP','ITA','FRA','DEU','CHE'] },
+        { p: "uno Stato europeo dell'area Schengen", h: "Include quasi tutta l'UE più Svizzera, Norvegia, Islanda e Liechtenstein.", f: "Lo spazio Schengen permette di viaggiare senza controlli alle frontiere interne.", isos: ['BGR','ROU','LIE','MLT','ISL','LUX','EST','LVA','LTU','SVN','SVK','HRV','HUN','CZE','DNK','FIN','NOR','SWE','AUT','BEL','NLD','PRT','GRC','POL','ESP','ITA','FRA','DEU','CHE'] },
         { p: "uno Stato membro della NATO", h: "Alleanza atlantica tra Nord America ed Europa.", f: "Fondata nel 1949, conta oggi oltre 30 Paesi membri.", isos: ['MNE','ALB','MKD','EST','LVA','LTU','SVN','SVK','HRV','CZE','HUN','BGR','ROU','ISL','NOR','DNK','FIN','SWE','BEL','NLD','LUX','PRT','GRC','POL','ESP','ITA','FRA','DEU','GBR','TUR','CAN','USA'] },
         { p: "uno Stato attraversato dalla catena delle Ande", h: "La catena montuosa continentale più lunga della Terra, in Sud America.", f: "Le Ande si estendono per oltre 7.000 km lungo la costa pacifica.", isos: ['VEN','BOL','ECU','COL','PER','CHL','ARG'] },
         { p: "uno Stato attraversato dalle Montagne Rocciose", h: "Spina dorsale occidentale del Nord America.", f: "Si estendono dal Canada settentrionale al Nuovo Messico.", isos: ['CAN','USA'] },
@@ -1431,18 +1431,18 @@
         { p: "uno Stato attraversato dal fiume Zambesi", h: "Famoso per le spettacolari Cascate Vittoria.", f: "Lo Zambesi scorre attraverso sei Stati dell'Africa meridionale.", isos: ['BWA','AGO','NAM','ZWE','ZMB','MOZ'] },
         { p: "uno Stato attraversato dal fiume Niger", h: "Grande fiume dell'Africa occidentale con una caratteristica curva a nord.", f: "Sfocia nell'Atlantico formando il vasto Delta del Niger.", isos: ['GIN','BEN','MLI','NER','NGA'] },
         { p: "uno Stato attraversato dal fiume Rio delle Amazzoni", h: "Il fiume con la portata d'acqua più grande della Terra.", f: "Attraversa la foresta pluviale più estesa del pianeta.", isos: ['ECU','COL','PER','BRA'] },
-        { p: "uno Stato dove si parla ufficialmente inglese", h: "Presente in Europa, Americhe, Africa, Asia e Oceania.", f: "L'inglese è lingua ufficiale o co-ufficiale in oltre 50 nazioni.", isos: ['BWA','LSO','SWZ','GMB','SLE','LBR','NAM','ZMB','ZWE','UGA','RWA','GUY','BLZ','JAM','NZL','PHL','IND','PAK','KEN','NGA','GHA','ZAF','IRL','AUS','CAN','GBR','USA'] },
+        { p: "uno Stato dove si parla ufficialmente inglese", h: "Presente in Europa, Americhe, Africa, Asia e Oceania.", f: "L'inglese è lingua ufficiale o co-ufficiale in oltre 50 nazioni.", isos: ['MLT','BWA','LSO','SWZ','GMB','SLE','LBR','NAM','ZMB','ZWE','UGA','RWA','GUY','BLZ','JAM','NZL','PHL','IND','PAK','KEN','NGA','GHA','ZAF','IRL','AUS','CAN','GBR','USA'] },
         { p: "uno Stato dove si parla ufficialmente arabo", h: "Dal Marocco occidentale fino al Golfo Persico.", f: "L'arabo è una delle sei lingue ufficiali delle Nazioni Unite.", isos: ['DJI','SOM','MRT','LBN','JOR','QAT','KWT','OMN','YEM','SDN','TUN','LBY','SYR','IRQ','DZA','MAR','SAU','EGY'] },
-        { p: "uno Stato dove si guida a sinistra", h: "Eredità storica britannica o scelte locali in Asia, Africa e Oceania.", f: "Circa il 35% della popolazione mondiale guida sul lato sinistro.", isos: ['SUR','GUY','LSO','SWZ','BWA','MWI','ZMB','ZWE','MOZ','NAM','CYP','IRL','LKA','THA','MYS','IDN','KEN','TZA','UGA','ZAF','PAK','IND','NZL','AUS','JPN','GBR'] },
+        { p: "uno Stato dove si guida a sinistra", h: "Eredità storica britannica o scelte locali in Asia, Africa e Oceania.", f: "Circa il 35% della popolazione mondiale guida sul lato sinistro.", isos: ['MLT','SUR','GUY','LSO','SWZ','BWA','MWI','ZMB','ZWE','MOZ','NAM','CYP','IRL','LKA','THA','MYS','IDN','KEN','TZA','UGA','ZAF','PAK','IND','NZL','AUS','JPN','GBR'] },
         { p: "uno Stato con capitale che inizia con la lettera «B»", h: "Pensa a capitali europee, sudamericane o asiatiche famose.", f: "Berlino, Berna, Bruxelles, Budapest, Bucarest, Bogotà, Bangkok, Brasilia, Pechino (Beijing)...", isos: ['ROU','HUN','SRB','BEL','CHE','DEU','COL','THA','BRA','AZE','BLZ','COG','SVK','BDI','GMB'] },
-        { p: "uno Stato che utilizza l'Euro come moneta", h: "I Paesi dell'Eurozona nell'Unione Europea.", f: "L'Euro è la moneta ufficiale di 20 Stati membri dell'UE.", isos: ['CYP','LUX','EST','LVA','LTU','SVN','SVK','HRV','FIN','IRL','AUT','BEL','NLD','PRT','GRC','ESP','ITA','FRA','DEU'] },
+        { p: "uno Stato che utilizza l'Euro come moneta", h: "I Paesi dell'Eurozona nell'Unione Europea e i microstati convenzionati.", f: "Oltre ai Paesi dell'UE, anche Andorra, Monaco, San Marino e Città del Vaticano usano l'Euro.", isos: ['MLT','AND','MCO','SMR','VAT','CYP','LUX','EST','LVA','LTU','SVN','SVK','HRV','FIN','IRL','AUT','BEL','NLD','PRT','GRC','ESP','ITA','FRA','DEU'] },
         { p: "uno Stato che fa parte della penisola balcanica", h: "Europa sud-orientale tra Adriatico, Ionio, Egeo e Mar Nero.", f: "I Balcani prendono il nome dall'omonima catena montuosa in Bulgaria.", isos: ['MNE','BIH','MKD','ALB','SVN','HRV','SRB','BGR','GRC'] },
         { p: "uno Stato che fa parte del Caucaso", h: "Regione montuosa tra Mar Nero e Mar Caspio.", f: "Il Monte Elbrus è la vetta più alta d'Europa.", isos: ['GEO','ARM','AZE','RUS'] },
         { p: "uno Stato dell'Africa occidentale", h: "Compreso tra il Sahara, l'Oceano Atlantico e il Golfo di Guinea.", f: "Una delle regioni più dinamiche e giovani al mondo.", isos: ['GNB','GMB','SLE','LBR','TGO','BEN','BFA','GIN','MRT','MLI','NER','SEN','CIV','GHA','NGA'] },
         { p: "uno Stato dell'Africa orientale", h: "Dai Grandi Laghi alle coste dell'Oceano Indiano.", f: "Ospita il Kilimangiaro e la spettacolare Rift Valley.", isos: ['DJI','ERI','BDI','RWA','MWI','MDG','SOM','UGA','TZA','KEN','ETH','MOZ'] },
         { p: "uno Stato che confina con l'Oceano Atlantico", h: "Sponda americana occidentale o sponda europea/africana orientale.", f: "L'Atlantico è il secondo oceano più vasto della Terra.", isos: ['SUR','GUY','GNB','GMB','SLE','LBR','TGO','BEN','GNQ','GAB','COG','NAM','AGO','SEN','CIV','GHA','CMR','NGA','URY','ARG','BRA','VEN','COL','MEX','CAN','USA','PRT','ESP','FRA','GBR','IRL','ISL','NOR','DNK','BEL','NLD','DEU','MAR','MRT','ZAF'] },
         { p: "uno Stato affacciato sul Mar dei Caraibi", h: "Centro America, Sud America settentrionale o Antille.", f: "Acque tropicali celebri per le barriere coralline.", isos: ['BLZ','HTI','DOM','JAM','HND','NIC','CRI','PAN','COL','VEN','CUB','MEX'] },
-        { p: "uno Stato senza sbocco sul mare in Europa", h: "Circondato da altri Paesi europei, senza alcuna costa oceanica.", f: "Anche la Svizzera e l'Austria non hanno accesso diretto al mare.", isos: ['LUX','MKD','MDA','BLR','SVK','SRB','CZE','HUN','AUT','CHE'] },
+        { p: "uno Stato senza sbocco sul mare in Europa", h: "Circondato da altri Paesi europei, senza alcuna costa oceanica.", f: "Anche la Svizzera, l'Austria e diversi microstati non hanno accesso diretto al mare.", isos: ['AND','LIE','SMR','VAT','LUX','MKD','MDA','BLR','SVK','SRB','CZE','HUN','AUT','CHE'] },
         { p: "uno Stato con una bandiera tricolore a bande verticali", h: "Tre fasce affiancate verticalmente.", f: "Lo stile nacque con il tricolore francese alla fine del Settecento.", isos: ['GIN','MLI','SEN','CIV','CMR','TCD','ROU','BEL','IRL','ITA','FRA','MEX','PER','NGA'] },
         { p: "uno Stato con una bandiera tricolore a bande orizzontali", h: "Tre fasce sovrapposte orizzontalmente.", f: "Molto diffusa in Europa centrale, Africa e Medio Oriente.", isos: ['EST','LVA','LTU','LUX','BGR','HUN','AUT','NLD','DEU','RUS','ARM','AZE','GAB','SLE','GHA','COL','ECU','VEN','BOL','PRY','ARG','IND','IRN','IRQ','SYR','YEM','EGY'] },
         { p: "uno Stato famoso per antiche piramidi o templi monumentali", h: "Non solo in Egitto: guarda anche in Sudan, Messico e Cambogia!", f: "Il Sudan ha più piramidi dell'Egitto, anche se più piccole.", isos: ['SDN','KHM','GTM','PER','MEX','IND','IDN','EGY'] },
@@ -1460,7 +1460,7 @@
       });
 
       const REGIONS = [
-        { name: 'Europa', isos: ['ALB','AUT','BEL','BGR','BIH','BLR','CHE','CZE','DEU','DNK','ESP','EST','FIN','FRA','GBR','GRC','HRV','HUN','IRL','ISL','ITA','LTU','LUX','LVA','MDA','MKD','MNE','NLD','NOR','POL','PRT','ROU','RUS','SRB','SVK','SVN','SWE','UKR'] },
+        { name: 'Europa', isos: ['ALB','AND','AUT','BEL','BGR','BIH','BLR','CHE','CZE','DEU','DNK','ESP','EST','FIN','FRA','GBR','GRC','HRV','HUN','IRL','ISL','ITA','LIE','LTU','LUX','LVA','MCO','MDA','MKD','MLT','MNE','NLD','NOR','POL','PRT','ROU','RUS','SMR','SRB','SVK','SVN','SWE','UKR','VAT'] },
         { name: 'Africa', isos: ['AGO','BDI','BEN','BFA','BWA','CAF','CIV','CMR','COD','COG','DJI','DZA','EGY','ERI','ETH','GAB','GHA','GIN','GMB','GNB','GNQ','KEN','LBR','LBY','LSO','MAR','MDG','MLI','MOZ','MRT','MWI','NAM','NER','NGA','RWA','SDN','SEN','SLE','SOM','SSD','SWZ','TCD','TGO','TUN','TZA','UGA','ZAF','ZMB','ZWE'] },
         { name: 'Asia', isos: ['AFG','ARE','ARM','AZE','BGD','BRN','BTN','CHN','CYP','GEO','IDN','IND','IRN','IRQ','ISR','JOR','JPN','KAZ','KGZ','KHM','KOR','KWT','LAO','LBN','LKA','MMR','MNG','MYS','NPL','OMN','PAK','PHL','PRK','QAT','SAU','SYR','THA','TJK','TKM','TLS','TUR','TWN','UZB','VNM','YEM'] },
         { name: 'Americhe', isos: ['ARG','BLZ','BOL','BRA','CAN','CHL','COL','CRI','CUB','DOM','ECU','GRL','GTM','GUY','HND','HTI','JAM','MEX','NIC','PAN','PER','PRY','SLV','SUR','URY','USA','VEN'] }
@@ -2410,3 +2410,7 @@
   </script>
 </body>
 </html>
+
+
+
+
