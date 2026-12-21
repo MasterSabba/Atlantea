@@ -1606,7 +1606,8 @@
     }
 
     function notifyHubWin(pointsGained) {
-      const safePts = Math.max(0, Number(pointsGained) || 0);
+      const MAX_HUB_PTS = 1000;
+      const safePts = Math.min(MAX_HUB_PTS, Math.max(0, Number(pointsGained) || 0));
       if (safePts <= 0) return;
       try {
         localStorage.setItem('points_Atlantea', String((Number(localStorage.getItem('points_Atlantea')) || 0) + safePts));
@@ -2197,7 +2198,7 @@
         unlockedNew = true;
       }
       saveProgress();
-      if (delta > 0) notifyHubWin(delta);
+      if (delta > 0) notifyHubWin(Math.min(1000, delta));
       renderHomeMenu();
 
       document.getElementById('result-card').classList.add('hidden');
