@@ -2012,7 +2012,7 @@
     document.getElementById('btn-hint').addEventListener('click', () => {
       if (isLocked || hintUsedThisQ) return;
       hintUsedThisQ = true;
-      totalLeghe -= 20;
+      totalLeghe = Math.max(0, totalLeghe - 20);
       document.getElementById('sb-total-leghe').textContent = `${totalLeghe} leghe`;
       document.getElementById('q-leghe-val').textContent = String(totalLeghe);
 
@@ -2169,6 +2169,8 @@
     // =========================================================================
     // 10. REGISTRO FINALE DELLA SPEDIZIONE
     // =========================================================================
+    const WIN_THRESHOLD = 240; // Leghe minime per considerare il livello vinto (grado Esploratore)
+
     function enterSummaryMode() {
       inSummaryMode = true;
       isLocked = true;
@@ -2181,24 +2183,31 @@
 
       const lvl = LEVELS[currentLevelIdx];
       const atlCount = history.filter(h => h.tier === 'ATLANTEA').length;
+      const isVictory = finalLeghe >= WIN_THRESHOLD;
 
       const prevBest = progress.bestScores[lvl.id];
       const delta = prevBest === undefined ? finalLeghe : Math.max(0, finalLeghe - prevBest);
-      if (prevBest === undefined || finalLeghe > prevBest) {
-        progress.bestScores[lvl.id] = finalLeghe;
-      }
-      const prevAtl = progress.bestAtlantea[lvl.id] || 0;
-      if (atlCount > prevAtl) {
-        progress.bestAtlantea[lvl.id] = atlCount;
+
+      // Aggiorna il record e invia punti SOLO in caso di vittoria
+      if (isVictory) {
+        if (prevBest === undefined || finalLeghe > prevBest) {
+          progress.bestScores[lvl.id] = finalLeghe;
+        }
+        const prevAtl = progress.bestAtlantea[lvl.id] || 0;
+        if (atlCount > prevAtl) {
+          progress.bestAtlantea[lvl.id] = atlCount;
+        }
+        if (delta > 0) {
+          notifyHubWin(Math.min(1000, delta));
+        }
       }
 
       let unlockedNew = false;
-      if (lvl.id < LEVELS.length && progress.unlockedMax < lvl.id + 1) {
+      if (isVictory && lvl.id < LEVELS.length && progress.unlockedMax < lvl.id + 1) {
         progress.unlockedMax = lvl.id + 1;
         unlockedNew = true;
       }
       saveProgress();
-      if (delta > 0) notifyHubWin(Math.min(1000, delta));
       renderHomeMenu();
 
       document.getElementById('result-card').classList.add('hidden');
@@ -2207,22 +2216,30 @@
 
       document.getElementById('summary-panel').classList.remove('hidden');
       document.getElementById('footer-summary').classList.remove('hidden');
-      document.getElementById('mtb-mode').textContent = 'SOLUZIONI';
+      document.getElementById('mtb-mode').textContent = isVictory ? 'VITTORIA' : 'SCONFITTA';
       document.getElementById('mtb-count').textContent = '5/5';
 
       document.getElementById('sum-leghe').textContent = String(finalLeghe);
-      document.getElementById('sum-rank').textContent = getLevelRank(finalLeghe);
+      document.getElementById('sum-rank').textContent = isVictory
+        ? getLevelRank(finalLeghe)
+        : 'Spedizione Fallita';
 
       const unlockMsg = document.getElementById('sum-unlock-msg');
       const btnNextLevel = document.getElementById('btn-next-level');
-      if (currentLevelIdx + 1 < LEVELS.length) {
+      if (!isVictory) {
+        unlockMsg.style.color = '#8B2E24';
+        unlockMsg.textContent = `Servono almeno ${WIN_THRESHOLD} leghe per vincere e ottenere punti.`;
+        btnNextLevel.classList.add('hidden');
+      } else if (currentLevelIdx + 1 < LEVELS.length) {
         const nextLvl = LEVELS[currentLevelIdx + 1];
+        unlockMsg.style.color = '#35573C';
         unlockMsg.textContent = unlockedNew
           ? `Sbloccato: Liv. ${nextLvl.id} · ${nextLvl.name}!`
           : `Prossima tappa: Liv. ${nextLvl.id} · ${nextLvl.name}`;
         btnNextLevel.classList.remove('hidden');
         btnNextLevel.textContent = `Livello ${nextLvl.id}: ${nextLvl.name}`;
       } else {
+        unlockMsg.style.color = '#35573C';
         unlockMsg.textContent = 'Fine raggiunta (Livello 300)! Nuovi mondi arriveranno con il prossimo aggiornamento.';
         btnNextLevel.classList.add('hidden');
       }
