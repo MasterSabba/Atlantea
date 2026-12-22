@@ -978,6 +978,110 @@
     </div>
   </div>
 
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+  import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+  import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBxZQF5OO5-znaipaPYeFcjOARjFXO1_gc",
+    authDomain: "mastersabba-games.firebaseapp.com",
+    databaseURL: "https://mastersabba-games-default-rtdb.firebaseio.com",
+    projectId: "mastersabba-games",
+    storageBucket: "mastersabba-games.firebasestorage.app",
+    messagingSenderId: "254141019232",
+    appId: "1:254141019232:web:29702c03b91f8a76677f05",
+    measurementId: "G-775DFWZ6PC"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+  const provider = new GoogleAuthProvider();
+
+  const CACHE_KEY = 'atlantea_progress_cache';
+  let currentUser = null;
+  let unsubscribeDb = null;
+
+  // Salva su Firebase (se loggato) e in locale come backup offline
+  async function saveProgressCloud(progressObj) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(progressObj));
+      if (!currentUser) return;
+      await set(ref(db, `users/${currentUser.uid}/atlantea`), {
+        ...progressObj,
+        updatedAt: Date.now()
+      });
+    } catch (err) {
+      console.warn('Errore salvataggio cloud:', err);
+    }
+  }
+
+  // Carica da Firebase (se loggato) oppure dalla cache locale
+  async function loadProgressCloud() {
+    if (currentUser) {
+      try {
+        const snapshot = await get(ref(db, `users/${currentUser.uid}/atlantea`));
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          return data;
+        }
+      } catch (err) {
+        console.warn('Errore lettura cloud:', err);
+      }
+    }
+    try {
+      const cached = localStorage.getItem(CACHE_KEY);
+      return cached ? JSON.parse(cached) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Sincronizzazione in tempo reale tra dispositivi
+  function subscribeProgressCloud(onUpdate) {
+    if (unsubscribeDb) unsubscribeDb();
+    if (!currentUser) return;
+    const saveRef = ref(db, `users/${currentUser.uid}/atlantea`);
+    unsubscribeDb = onValue(saveRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.val();
+        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        onUpdate(data);
+      }
+    });
+  }
+
+  // Login / Logout con Google
+  async function login() {
+    const result = await signInWithPopup(auth, provider);
+    currentUser = result.user;
+    return currentUser;
+  }
+
+  async function logout() {
+    if (unsubscribeDb) { unsubscribeDb(); unsubscribeDb = null; }
+    await signOut(auth);
+    currentUser = null;
+  }
+
+  // Espone tutto allo script principale del gioco
+  window.CloudSync = {
+    getUser: () => currentUser,
+    onAuthChange: (cb) => onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      cb(user);
+    }),
+    login,
+    logout,
+    save: saveProgressCloud,
+    load: loadProgressCloud,
+    subscribe: subscribeProgressCloud
+  };
+</script>
 <script>
     const SVG_SOUND_ON = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
     const SVG_SOUND_OFF = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
@@ -2027,6 +2131,29 @@
     document.getElementById('btn-back-hub').addEventListener('click', (e) => { e.preventDefault(); sfxPin(); returnToHub(); });
 
     window.addEventListener('load', initMap);
+
+    // Quando completi un livello o azzeri i progressi:
+function saveProgress(progress) {
+  if (window.CloudSync) window.CloudSync.save(progress);
+}
+
+// All'avvio, ascolta lo stato di login e sincronizza in tempo reale:
+if (window.CloudSync) {
+  window.CloudSync.onAuthChange(async (user) => {
+    const data = await window.CloudSync.load();
+    if (data) {
+      // Aggiorna la tua variabile di stato e ridisegna i livelli
+      // es: progress = data; renderLevels();
+    }
+    if (user) {
+      window.CloudSync.subscribe((updatedData) => {
+        // Si aggiorna automaticamente quando giochi da un altro dispositivo
+        // es: progress = updatedData; renderLevels();
+      });
+    }
+  });
+}
+
 </script>
 </body>
 </html>
